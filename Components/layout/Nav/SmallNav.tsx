@@ -149,7 +149,7 @@ function SmallNav() {
 
               <div className="w-full ml-24  p-2  hover:bg-[#E6F1F1] dark:hover:bg-black rounded-xl ">
                 <Link
-                  href={"/current-affairs"}
+                  href={"/current-affairs-quiz"}
                   onClick={() => setActiveTag(null)}
                 >
                   <div className="flex flex-row items-center gap-2">

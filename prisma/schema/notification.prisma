@@ -3,7 +3,7 @@ model Notification {
   title     String
   path      String
   createdAt DateTime         @default(now())
-  entityId  Int
+  entityId  Int?
   type      NotificationType
 }
 

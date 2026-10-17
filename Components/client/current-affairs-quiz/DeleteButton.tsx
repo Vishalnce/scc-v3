@@ -1,0 +1,51 @@
+"use client";
+
+import { useRouter, useSearchParams } from "next/navigation";
+import { MdDelete } from "react-icons/md";
+import { useState } from "react";
+import { deleteImage } from "@/Components/admin/shared-admin-code/DeleteURL";
+import { extractImages } from "@/Components/admin/shared-admin-code/ExtractHTML";
+
+export default function DeleteButton({ id }: { id: number }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [loading, setLoading] = useState(false);
+
+  async function handleOnDelete() {
+    if (loading) return;
+    setLoading(true);
+
+    try {
+      // 1️ get questions
+     
+
+      // 4️ delete quiz
+      const res = await fetch(`/api/en/current-affairs-quiz/admin?id=${id}`, {
+        method: "DELETE",
+      });
+
+      if (!res.ok) throw new Error("Failed to delete");
+
+      // 5️ redirect
+      const currentParams = searchParams.toString();
+      router.push(`/current-affairs-quiz?${currentParams}`);
+
+    } catch (error) {
+      console.error("Delete failed:", error);
+      alert("Something went wrong while deleting.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <MdDelete
+      onClick={handleOnDelete}
+      className={`size-6 ${
+        loading
+          ? "text-gray-400 cursor-not-allowed"
+          : "text-red-500 cursor-pointer"
+      }`}
+    />
+  );
+}

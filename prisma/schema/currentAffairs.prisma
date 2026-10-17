@@ -32,14 +32,34 @@ model PostQuiz {
   post          CurrentAffairs @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
 
-model CurrentAffairsQuiz {
-  id            String   @id @default(uuid())
 
-  questionText  String?
+
+//  for current affairs quiz 
+
+model CurrentAffairsQuizPost {
+  id                    String                @id @default(uuid())
+  title                 String                @unique
+  topic                 String
+  timeLimit             Float
+  createdAt             DateTime              @default(now())
+  keywords              String
+  description           String
+
+  currentAffairsQuizzes CurrentAffairsQuiz[]
+}
+
+model CurrentAffairsQuiz {
+  id            String                @id @default(uuid())
+  postId        String
+  questionText  String
   options       Json
-  solutionText  String?
+  solutionText  String
   correctOption Int
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
- 
+  marksPositive Float
+  marksNegative Float
+  level         String
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+
+  quizPost           CurrentAffairsQuizPost @relation( fields: [postId],references: [id],onDelete: Cascade)
 }

@@ -44,7 +44,7 @@ const QuestionList = ({ id, setQuesId }: QuestionWrapperProps) => {
     setLoading(true);
     setError(null);
 
-    fetch(`/api/en/post-quiz/admin?postId=${id}`)
+    fetch(`/api/en/current-affairs-quiz-question/admin?postId=${id}`)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch questions");
         return res.json();
