@@ -1,27 +1,17 @@
 model Comment {
-  id        String   @id @default(uuid())
-  name      String
-  email     String
-  content   String
-  createdAt DateTime @default(now())
-
-  // Relation to Post (optional)
-  postId Int?
-  post  CurrentAffairs? @relation(fields: [postId], references: [id], onDelete: Cascade)
-
-  // Relation to Concept (optional)
-  conceptId Int?
-  concept   Concept? @relation(fields: [conceptId], references: [id], onDelete: Cascade)
-
-  quizId Int?
-  quiz   Quiz? @relation(fields: [quizId], references: [id], onDelete: Cascade)
-
-  blogId Int?
-  blog   Blog? @relation(fields: [blogId], references: [id], onDelete: Cascade)
-  // Relation to Liner (optional)
-
-editorialId Int?
-  editorial   Editorial? @relation(fields: [editorialId], references: [id], onDelete: Cascade)
-  // Relation to Liner (optional)
-
+  id          String          @id @default(uuid())
+  name        String
+  email       String
+  content     String
+  createdAt   DateTime        @default(now())
+  postId      Int?
+  quizId      Int?
+  blogId      Int?
+  conceptId   Int?
+  editorialId Int?
+  blog        Blog?           @relation(fields: [blogId], references: [id], onDelete: Cascade)
+  concept     Concept?        @relation(fields: [conceptId], references: [id], onDelete: Cascade)
+  editorial   Editorial?      @relation(fields: [editorialId], references: [id], onDelete: Cascade)
+  post        CurrentAffairs? @relation(fields: [postId], references: [id], onDelete: Cascade)
+  quiz        Quiz?           @relation(fields: [quizId], references: [id], onDelete: Cascade)
 }

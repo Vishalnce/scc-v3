@@ -1,3 +1,4 @@
+import HindiNav from "@/Components/hindi/home/nav/HindiNav";
 
 
 export default function RootLayout({
@@ -6,12 +7,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
+
+    <>
+      <HindiNav/>
+    
+    
+    </>
    
       
-        <div>
-          <p className="text-3xl">Hindi layout</p>
-          {children}
-        </div>
      
     
   );

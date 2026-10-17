@@ -28,12 +28,8 @@ function SmallNav() {
   };
   return (
     <>
-      {/* links */}
 
-      {/* <div className=" bg-[]">
-
-
-        </div> */}
+    <div className="relative">
       <div className="flex flex-row gap-2 items-center justify-between  w-[70%]  mx-auto my-4 text-[#6F6F6F] max-sm:hidden">
         <div
           onClick={() => handleClick("current-affairs")}
@@ -42,9 +38,8 @@ function SmallNav() {
     `}
         >
           <LuNewspaper
-            className={`my-auto size-5 ${
-              activeTag === "current-affairs" ? "text-my-green" : ""
-            }`}
+            className={`my-auto size-5 ${activeTag === "current-affairs" ? "text-my-green" : ""
+              }`}
           />
 
           <div
@@ -66,9 +61,8 @@ function SmallNav() {
     `}
         >
           <IoBookOutline
-            className={`my-auto size-5 ${
-              activeTag === "concepts" ? "text-my-green" : ""
-            }`}
+            className={`my-auto size-5 ${activeTag === "concepts" ? "text-my-green" : ""
+              }`}
           />
 
           <div
@@ -90,9 +84,8 @@ function SmallNav() {
     `}
         >
           <LuNewspaper
-            className={`my-auto size-5 ${
-              activeTag === "quiz" ? "text-my-green" : ""
-            }`}
+            className={`my-auto size-5 ${activeTag === "quiz" ? "text-my-green" : ""
+              }`}
           />
 
           <div
@@ -132,28 +125,49 @@ function SmallNav() {
 
       {/* DropDown for current affairs */}
       {activeTag === "current-affairs" && (
-        <div className="  z-50 w-full  dark:bg-[#1F1F1F]  flex py-4 flex-col fixed top-34 bg-white  ">
+       <div className="absolute left-0 top-full z-50 w-full bg-white py-4 shadow-lg dark:bg-[#1F1F1F]">
           <div className="w-[90%]  mx-auto">
-            <div className="w-[20%] ml-24  p-2  hover:bg-[#E6F1F1] dark:hover:bg-black rounded-xl">
-              <Link
-                href={"/current-affairs"}
-                onClick={() => setActiveTag(null)}
-              >
-                <div className="flex flex-row items-center gap-2">
-                  <p className=" text-sm text-my-text-color ">
-                    {" "}
-                    Detailed Current Affairs{" "}
-                  </p>{" "}
-                  <MdKeyboardArrowRight className="text-my-text-color" />
-                </div>
+            <div className=" w-[60%]  flex justify-between">
+              <div className="w-full ml-24  p-2  hover:bg-[#E6F1F1] dark:hover:bg-black rounded-xl ">
+                <Link
+                  href={"/current-affairs"}
+                  onClick={() => setActiveTag(null)}
+                >
+                  <div className="flex flex-row items-center gap-2">
+                    <p className=" text-sm text-my-text-color ">
+                      {" "}
+                      Detailed Current Affairs{" "}
+                    </p>{" "}
+                    <MdKeyboardArrowRight className="text-my-text-color" />
+                  </div>
 
-                <p className="text-my-text-color text-sm py-2">
-                  Get Full Details here
-                </p>
-              </Link>
+                  <p className="text-my-text-color text-sm py-2">
+                    Get Full Details here
+                  </p>
+                </Link>
+              </div>
+
+              <div className="w-full ml-24  p-2  hover:bg-[#E6F1F1] dark:hover:bg-black rounded-xl ">
+                <Link
+                  href={"/current-affairs"}
+                  onClick={() => setActiveTag(null)}
+                >
+                  <div className="flex flex-row items-center gap-2">
+                    <p className=" text-sm text-my-text-color ">
+                      {" "}
+                      Current Affairs Quiz
+                    </p>{" "}
+                    <MdKeyboardArrowRight className="text-my-text-color" />
+                  </div>
+
+                  <p className="text-my-text-color text-sm py-2">
+                    Test Your Knowledge
+                  </p>
+                </Link>
+              </div>
             </div>
 
-            <div className="w-[20%] ml-24 mt-2 p-2   hover:bg-[#E6F1F1] dark:hover:bg-black rounded-xl ">
+            <div className="w-full ml-24 mt-2 p-2   hover:bg-[#E6F1F1] dark:hover:bg-black rounded-xl ">
               <Link href={"/one-liner"} onClick={() => setActiveTag(null)}>
                 <div className="flex flex-row items-center gap-2">
                   <p className=" text-sm text-my-text-color ">
@@ -172,10 +186,7 @@ function SmallNav() {
             <div className="w-[20%] ml-24 mt-2 p-2   hover:bg-[#E6F1F1] dark:hover:bg-black rounded-xl ">
               <Link href={"/editorial"} onClick={() => setActiveTag(null)}>
                 <div className="flex flex-row items-center gap-2">
-                  <p className=" text-sm text-my-text-color ">
-                    {" "}
-                    Editorial{" "}
-                  </p>{" "}
+                  <p className=" text-sm text-my-text-color "> Editorial </p>{" "}
                   <MdKeyboardArrowRight className="text-my-text-color" />
                 </div>
 
@@ -190,7 +201,7 @@ function SmallNav() {
 
       {/* DropDown for concepts */}
       {activeTag === "concepts" && (
-        <div className="  z-50 w-full dark:bg-[#1F1F1F] flex flex-col fixed  top-34 bg-white   ">
+        <div className="absolute left-0 top-full z-50 w-full bg-white py-4 shadow-lg dark:bg-[#1F1F1F]">
           <div className=" w-[85%] mx-auto">
             <div className=" w-full flex flex-row justify-between">
               {/* heading */}
@@ -364,7 +375,7 @@ function SmallNav() {
 
       {/* DropDown for quiz */}
       {activeTag === "quiz" && (
-        <div className=" dark:bg-[#1F1F1F] z-50 w-full  flex flex-col fixed  top-34 bg-white    ">
+        <div className="absolute left-0 top-full z-50 w-full bg-white py-4 shadow-lg dark:bg-[#1F1F1F]">
           <div className=" w-[85%] mx-auto">
             <div className=" w-full flex flex-row justify-between">
               {/* heading */}
@@ -563,6 +574,7 @@ function SmallNav() {
           </div>
         </div>
       )}
+      </div>
     </>
   );
 }

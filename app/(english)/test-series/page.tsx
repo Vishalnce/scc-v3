@@ -14,9 +14,9 @@ import So from '@/Components/ui/client/testseries/So'
 import Smart from '@/Components/ui/client/testseries/Smart'
 import ProCard from '@/Components/ui/client/ProCard/ProCard'
 
-import TestSeriesInfo from '@/Components/ui/client/testseries/ProInfo'
+import TestSeriesInfo from '@/Components/ui/client/testseries/TestSeriesInfo'
 import ProInfo from '@/Components/ui/client/testseries/ProInfo'
-import TestSeriesCard from '@/Components/ui/client/TestSeriesCard/TestSeriesCard'
+
 
 
 function page() {
@@ -33,7 +33,7 @@ function page() {
        <So/>
        <Smart />
        <ProInfo/>
-       <TestSeriesCard/>
+       <TestSeriesInfo/>
   
     </div>
 

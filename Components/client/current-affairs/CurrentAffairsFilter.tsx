@@ -12,28 +12,22 @@ import { format } from "date-fns";
 type OptionType = { value: string; label: string };
 
 const options = [
+   { value: "National Affairs", label: "National Affairs" },
   { value: "Polity & Governance", label: "Polity & Governance" },
-  { value: "International Relations", label: "International Relations" },
-  { value: "Indian Economy", label: "Indian Economy" },
-  { value: "Environment & Ecology", label: "Environment & Ecology" },
-
+  { value: "International Affairs", label: "International Affairs" },
+  { value: "Economy & Banking", label: "Economy & Banking" },
+  { value: "Business & Finance", label: "Business & Finance" },
+  { value: "Defence & Security", label: "Defence & Security" },
   { value: "Science & Technology", label: "Science & Technology" },
-
-  { value: "Social Issues", label: " Social Issues" },
-
-  { value: "Internal Security", label: "Internal Security" },
-  { value: "Disaster Management", label: "Disaster Management" },
-  { value: "Art & Culture", label: " Art & Culture" },
-
-  {
-    value: "Reports, Indices & Rankings",
-    label: "Reports, Indices & Rankings",
-  },
-
-  {
-    value: "Government Schemes & Policies",
-    label: "Government Schemes & Policies",
-  },
+  { value: "AI & Space", label: "AI & Space" },
+  { value: "Environment & Geography", label: "Environment & Geography" },
+  { value: "History & Culture", label: "History & Culture" },
+  { value: "Awards & Personalities", label: "Awards & Personalities" },
+  { value: "Books & Events", label: "Books & Events" },
+  { value: "Sports", label: "Sports" },
+  { value: "Agriculture & Energy", label: "Agriculture & Energy" },
+  { value: "Infrastructure & Schemes", label: "Infrastructure & Schemes" },
+  { value: "Miscellaneous", label: "Miscellaneous" },
 ];
 
 const Filter = () => {

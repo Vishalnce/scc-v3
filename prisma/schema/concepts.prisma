@@ -1,20 +1,15 @@
 model Concept {
-  id    Int    @id @default(autoincrement())
-  title String
-  slug  String @unique
-
-
-  category String // e.g. "pre" or "mains"
-  subject  String // e.g. "reasoning", "gs1"
-  topic    String // e.g. "quantitative", "history"
-
-
+  id          Int       @id @default(autoincrement())
+  title       String
+  slug        String    @unique
+  category    String
+  subject     String
+  topic       String
   keywords    String
   description String
   editorHtml  String
   toc         String
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
   timeToRead  Float
-  comments Comment[]
+  comments    Comment[]
 }
-

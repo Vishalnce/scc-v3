@@ -118,7 +118,7 @@ export default function Explanation({ questions, answers, topic }: Props) {
               {/* CLICK AREA (always visible) */}
               <div
                 onClick={() => setIsNavOpen(!isNavOpen)}
-                className="w-full py-4 text-center font-semibold dark:text-white flex justify-center gap-2  cursor-pointer "
+                className="w-full py-4 pb-8 text-center font-semibold dark:text-white flex justify-center gap-2  cursor-pointer "
               >
                 Questions ({questions.length})
                 <IoIosArrowUp

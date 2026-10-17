@@ -1,7 +1,7 @@
 model CurrentAffairs {
-  id          Int       @id @default(autoincrement())
+  id          Int        @id @default(autoincrement())
   title       String
-  slug        String    @unique
+  slug        String     @unique
   image       String
   alt         String
   topic       String
@@ -10,34 +10,36 @@ model CurrentAffairs {
   description String
   editorHtml  String
   toc         String
-  timeToRead   Float
-  timeLimit Float     @default(15)
-  createdAt   DateTime  @default(now())
-
+  timeToRead  Float
+  timeLimit   Float      @default(15)
+  createdAt   DateTime   @default(now())
+  comments    Comment[]
   quizposts   PostQuiz[]
-    comments    Comment[]
-
-  
-} 
+}
 
 model PostQuiz {
-
-  
-  id            String   @id @default(uuid())
+  id            String         @id @default(uuid())
   postId        Int
-  post          CurrentAffairs    @relation(fields: [postId], references: [id],onDelete: Cascade)
-  questionText  String?  // optional text
-
-  options       Json     // Example: [{ text: "Option 1", image: "url" }, { text: "Option 2"// }]
-
+  questionText  String?
+  options       Json
   solutionText  String?
-
   correctOption Int
   marksPositive Float
   marksNegative Float
   level         String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  post          CurrentAffairs @relation(fields: [postId], references: [id], onDelete: Cascade)
 }
 
+model CurrentAffairsQuiz {
+  id            String   @id @default(uuid())
 
+  questionText  String?
+  options       Json
+  solutionText  String?
+  correctOption Int
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+ 
+}

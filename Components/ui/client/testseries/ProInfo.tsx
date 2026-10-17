@@ -5,10 +5,10 @@ function ProCard() {
   return (
     <>
       <div
-        className="mx-auto w-[90%] max-w-[1400px] flex flex-col rounded-xl
+        className="mx-auto w-[100%] max-w-[1400px] flex flex-col rounded-xl
   bg-white dark:bg-[#242424]
   border border-[#DADADA] dark:border-[#3A3A3A]
-  overflow-hidden"
+  overflow-hidden max-md:mt-4"
       >
         {/* Header */}
         <div

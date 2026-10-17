@@ -22,7 +22,7 @@ type PostType = {
   title: string;
   slug: string;
   topic: string;
-  subject: string; // ✅ Add this
+  subject: string; //  Add this
   category: string;
 
   keywords: string;

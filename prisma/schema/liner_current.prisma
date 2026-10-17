@@ -1,6 +1,5 @@
 model Liner {
-  id          Int      @id @default(autoincrement()) @unique
-  content    String
-  createdAt   DateTime @default(now())
- 
+  id        Int      @id @unique @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
 }

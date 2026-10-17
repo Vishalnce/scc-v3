@@ -1,47 +1,57 @@
-import { signIn, signOut, useSession } from "next-auth/react";
+"use client";
+
+import { signOut, useSession } from "next-auth/react";
 import Link from "next/link";
 import React from "react";
+import { LuLogOut, LuUser } from "react-icons/lu";
+import { MdKeyboardArrowRight } from "react-icons/md";
 
-function EnglishMobileLogin() {
+interface EnglishMobileLoginProps {
+  onClose?: () => void;
+  className?: string;
+}
+
+function EnglishMobileLogin({ onClose, className = "" }: EnglishMobileLoginProps) {
   const { status } = useSession();
-  return (
-    <>
-      <div className="flex flex-row  w-full">
-        {status === "authenticated" ? (
-          <div className=" w-full flex justify-center">
-            <button
-              className=" border-2 border-[#007076] px-6 py-1 rounded-full bg-my-green  w-full text-white max-lg:text-lg max-sm:px-2  "
-              onClick={() => {
-                signOut();
-              }}
-            >
-              Logout
-            </button>
-          </div>
-        ) : (
-          <div className="flex flex-row items-center justify-center gap-2  w-full">
 
-
-            <Link href={"/login"} className=" w-[50%] flex justify-center ">
-              <button
-                onClick={() => {
-                  signIn();
-                }}
-                className=" border-2 px-6 py-1 rounded-full w-full "
-              >
-                Login
-              </button>
-            </Link>
-
-            <Link href={"/signup"} className= "w-[50%] flex justify-center">
-              <button className=" border-2 border-[#007076] px-6 py-1 rounded-full bg-my-green text-white w-full ">
-                Signup
-              </button>
-            </Link>
-          </div>
-        )}
+  if (status === "loading") {
+    return (
+      <div className={`ml-auto flex items-center justify-end ${className}`}>
+        <div className="h-9 w-24 animate-pulse rounded-2xl border border-[#d2eaec] bg-[#f0f9fa] dark:border-neutral-700 dark:bg-[#1F1F1F]" />
       </div>
-    </>
+    );
+  }
+
+  return (
+    <div className={`ml-auto flex items-center justify-end ${className}`}>
+      {status === "authenticated" ? (
+        /* Logout pill button at the right end (no user / admin text displayed) */
+        <button
+          type="button"
+          onClick={() => {
+            signOut();
+            onClose?.();
+          }}
+          className="flex items-center gap-2 rounded-2xl border border-[#d2eaec] bg-[#f0f9fa] px-3.5 py-1.5 shadow-2xs transition-all duration-200 hover:border-rose-300 hover:bg-rose-50 active:scale-95 dark:border-neutral-700 dark:bg-[#1F1F1F] dark:hover:border-rose-900/60 dark:hover:bg-rose-950/30"
+          title="Logout"
+        >
+          <LuLogOut className="size-4 text-rose-600 dark:text-rose-400" />
+          <span className="text-sm font-semibold text-slate-800 dark:text-white">Logout</span>
+          <MdKeyboardArrowRight className="size-4 text-slate-500 dark:text-slate-400" />
+        </button>
+      ) : (
+        /* Login pill button at the right end [ 👤 Login > ] */
+        <Link
+          href="/login"
+          onClick={() => onClose?.()}
+          className="flex items-center gap-2 rounded-2xl border border-[#d2eaec] bg-[#f0f9fa] px-3.5 py-1.5 shadow-2xs transition-all duration-200 hover:border-[#007076] hover:bg-[#e6f4f6] active:scale-95 dark:border-neutral-700 dark:bg-[#1F1F1F] dark:hover:border-neutral-600"
+        >
+          <LuUser className="size-4 text-[#007076] dark:text-[#2dd4bf]" />
+          <span className="text-sm font-semibold text-slate-800 dark:text-white">Login</span>
+          <MdKeyboardArrowRight className="size-4 text-slate-500 dark:text-slate-400" />
+        </Link>
+      )}
+    </div>
   );
 }
 

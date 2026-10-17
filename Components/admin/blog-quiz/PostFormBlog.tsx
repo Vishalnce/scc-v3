@@ -27,28 +27,17 @@ type PostType = {
   toc: string;
 };
 const options = [
-  { value: "Polity & Governance", label: "Polity & Governance" },
-  { value: "International Relations", label: "International Relations" },
-  { value: "Indian Economy", label: "Indian Economy" },
-  { value: "Environment & Ecology", label: "Environment & Ecology" },
-
-  { value: "Science & Technology", label: "Science & Technology" },
-
-  { value: "Social Issues", label: " Social Issues" },
-
-  { value: "Internal Security", label: "Internal Security" },
-  { value: "Disaster Management", label: "Disaster Management" },
-  { value: "Art & Culture", label: " Art & Culture" },
-
-  {
-    value: "Reports, Indices & Rankings",
-    label: "Reports, Indices & Rankings",
-  },
-
-  {
-    value: "Government Schemes & Policies",
-    label: "Government Schemes & Policies",
-  },
+{ value: "Motivation", label: "Motivation" },
+{ value: "Key Points", label: "Key Points" },
+{ value: "Latest Changes", label: "Latest Changes" },
+{ value: "Syllabus", label: "Syllabus" },
+{ value: "Exam Pattern", label: "Exam Pattern" },
+{ value: "Tier 1", label: "Tier 1" },
+{ value: "Tier 2", label: "Tier 2" },
+{ value: "Data Entry Tips", label: "Data Entry Tips" },
+{ value: "Preparation Tips", label: "Preparation Tips" },
+{ value: "Time Management", label: "Time Management" },
+{ value: "Negative Marks", label: "Negative Marks" },
 ];
 
 type OptionType = { value: string; label: string };

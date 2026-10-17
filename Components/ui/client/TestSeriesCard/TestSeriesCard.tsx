@@ -13,7 +13,7 @@ async  function TestSeriesCard() {
   return (
     <>
       <div className=" dark:bg-[#1f1f1f] py-8 ">
-        <div className=" mx-auto  w-[90%] max-w-[1400px]  flex rounded-xl flex-col  border-1 border-[#DADADA] px-8 dark:text-white">
+        <div className=" mx-auto  max-md:w-[100%] w-[90%] max-w-[1400px]  flex rounded-xl flex-col  border-1 border-[#DADADA] px-8 dark:text-white">
           {/* new launced */}
           <div className=" py-4">
             <button className=" bg-[#F4F4FC] dark:bg-[#292728] rounded-2xl py-2 px-4">

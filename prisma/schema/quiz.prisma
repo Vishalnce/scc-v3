@@ -1,45 +1,62 @@
 model Quiz {
-  id          Int    @id @default(autoincrement()) @unique
-  title       String @unique
-
-  keywords    String
-  description String
-  category    String // e.g. "pre" or "mains"
-  subject     String // e.g. "reasoning", "gs1"
-  topic       String // e.g. "quantitative", "history"
-
-  timeLimit Float
-
-  questions Question[]
-
-  createdAt DateTime @default(now())
-  comment Comment[]
-
-  rank Rank[]
-
- 
+  id                    Int                    @id @unique @default(autoincrement())
+  title                 String                 @unique
+  description           String
+  topic                 String
+  timeLimit             Float
+  createdAt             DateTime               @default(now())
+  keywords              String
+  category              String
+  subject               String
+  type                  QuizType               @default(quiz)
+  comment               Comment[]
+  comprehensionPassages ComprehensionPassage[]
+  questions             Question[]
+  rank                  Rank[]
 }
 
 model Question {
-  id            String   @id @default(uuid()) @unique
   quizId        Int
-  quiz          Quiz     @relation(fields: [quizId], references: [id],onDelete: Cascade)
-
-  questionText  String?  // optional text
-  questionImage String?  // optional image URL
- 
-  options       Json     // Example: [{ text: "Option 1", image: "url" }, { text: "Option 2"// }]
-
-  // solutionText  String?
-  // solutionImage String?
-  solution  String
-
   correctOption Int
   marksPositive Float
   marksNegative Float
   level         String
+  id            String   @id @unique @default(uuid())
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
+  questionImage String?
+  questionText  String?
+  options       Json
+  solution      String
+  quiz          Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
 }
 
+model ComprehensionPassage {
+  id          Int                     @id @default(autoincrement())
+  quizId      Int
+  passageText String
+  createdAt   DateTime                @default(now())
+  updatedAt   DateTime                @updatedAt
+  quiz        Quiz                    @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questions   ComprehensionQuestion[]
+}
 
+model ComprehensionQuestion {
+  id            String               @id @default(uuid())
+  passageId     Int
+  questionText  String
+  options       Json
+  solution      String
+  correctOption Int
+  marksPositive Float
+  marksNegative Float
+  level         String
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  passage       ComprehensionPassage @relation(fields: [passageId], references: [id], onDelete: Cascade)
+}
+
+enum QuizType {
+  quiz
+  comprehension
+}

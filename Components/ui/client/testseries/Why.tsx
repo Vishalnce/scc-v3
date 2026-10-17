@@ -9,20 +9,21 @@ import { TbTargetArrow } from "react-icons/tb";
 
 function Why() {
   return (
-    <div className=" mx-auto  dark:bg-[#141212]   flex rounded-xl flex-col shadow-[0_0_9px_rgba(0,0,0,0.2)] md:px-8 py-2">
+    <div className=" mx-auto  dark:bg-[#141212]   flex rounded-xl flex-col shadow-[0_0_9px_rgba(0,0,0,0.2)]  py-2">
       <div
         className=" w-full flex  flex-col my-4 
-          md:px-8"
+          "
+          
       >
         {/* heading */}
-        <div className="flex flex-col my-4">
+        <div className="flex flex-col my-4   max-md:w-[90%] w-[95%] mx-auto">
           <p className="font-bold text-2xl dark:text-white">Why Choose Us?</p>
           <p className="text-[#6F6F6F] dark:text-white">Practice with exam-accurate tests, track your progress with detailed analytics</p>
         </div>
 
         {/* cards */}
 
-        <div className="grid grid-cols-1 max-md:grid-cols-1 gap-1">
+        <div className="grid grid-cols-1 max-md:grid-cols-1 gap-1  w-[90%] mx-auto">
      
 
           <div className="grid grid-cols-1 gap-2">

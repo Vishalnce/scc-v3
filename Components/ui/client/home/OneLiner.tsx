@@ -6,6 +6,7 @@ import { MdKeyboardArrowRight } from "react-icons/md";
 import { PiCircleBold } from "react-icons/pi";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
+import { FaArrowRight } from "react-icons/fa";
 
 type Item = {
   id: number;
@@ -76,6 +77,7 @@ export default function OneLiner() {
 
     const getOrdinal = (n: number) => {
       if (n > 3 && n < 21) return "th";
+
       switch (n % 10) {
         case 1:
           return "st";
@@ -88,7 +90,7 @@ export default function OneLiner() {
       }
     };
 
-    return `Updated on ${day}${getOrdinal(day)}, ${month}`;
+    return `${day}${getOrdinal(day)} ${month}`;
   }
 
   return (
@@ -96,23 +98,17 @@ export default function OneLiner() {
       <div className="max-w-[1400px]  flex flex-col mx-auto w-[90%] relative md:pb-10  max-md:pb-8  ">
         {/* heading */}
         <header className="flex justify-between py-4 max-md:py-1 ">
-
           <div className="flex flex-row gap-2">
-             <p className="text-3xl max-md:text-2xl font-bold dark:text-white max-sm:w-[70%]  ">
-            One-Liner Current Affairs
-          </p>
-
-            
+            <p className="text-3xl max-md:text-2xl font-bold dark:text-white max-sm:w-[70%]  ">
+              One-Liner Current Affairs
+            </p>
           </div>
-         
 
-         <Link href={"/one-liner"}>
-              <p className=" text-lg max-sm:text-sm  text-[#007076]   underline ">
-                View All
-              </p>
-
-            
-            </Link>
+          <Link href={"/one-liner"}>
+            <p className=" text-lg max-sm:text-sm  text-[#007076]   underline ">
+              View All
+            </p>
+          </Link>
         </header>
 
         {/* carousel */}
@@ -122,16 +118,16 @@ export default function OneLiner() {
               <p>Loading...</p>
             ) : (
               items.map((item, index) => (
-               <div
-  key={item.id}
-  className="
+                <div
+                  key={item.id}
+                  className="
     relative
     min-w-[40.333%]
     max-sm:min-w-[85%]
     pt-4
     pb-4
     pl-2
-    pr-12
+    pr-2
     border-2
     rounded-xl
     bg-[#F8FAFC]
@@ -143,60 +139,42 @@ export default function OneLiner() {
     dark:bg-[#474849]
     dark:text-white
     min-w-0
+   
   "
->
-  {/* Number */}
-  <div className="shrink-0">
-    <span className="font-semibold text-3xl text-white bg-[#007076] px-2 py-2 rounded-xl">
-      {String(index + 1).padStart(2, "0")}
-    </span>
-  </div>
+                >
+                  {/* Number */}
+                  <div className="shrink-0">
+                    <span className="font-semibold text-3xl text-white bg-[#007076] px-2 py-2 rounded-xl">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                  </div>
 
-  {/* Content */}
-  <div className="min-w-0 flex-1">
-    <p className="font-medium md:text-lg line-clamp-2 break-words">
-      {item.content}
-    </p>
+                  {/* Content */}
+                  <div className=" flex-1">
+                    <p className="font-medium md:text-lg line-clamp-2 break-words">
+                      {item.content}
+                    </p>
 
-    <p className="text-[#6F6F6F] dark:text-white max-md:text-sm mt-2">
-      {formatDate(item.createdAt)}
-    </p>
-  </div>
+                    <div className="flex flex-row justify-between lg:w-[90%]  ">
+                      <p className="text-[#6F6F6F] dark:text-white max-md:text-sm mt-2">
+                        {formatDate(item.createdAt)}
+                      </p>
 
-  {/* Bottom-right arrow */}
-  <Link
-    href="/one-liner"
-    aria-label="View one-liners"
-    className="
-      absolute
-      bottom-3
-      right-3
-      w-8
-      h-8
-      max-sm:w-7
-      max-sm:h-7
-      rounded-full
-      bg-[#007076]
-      text-white
-      flex
-      items-center
-      justify-center
-      text-lg
-      leading-none
-      hover:bg-[#005b60]
-      transition-colors
-    "
-  >
-    →
-  </Link>
-</div>
+                      <Link
+                        href={`/one-liner`}
+                        className="mt-2 ml-2 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#007076] text-white transition-all duration-200 hover:bg-[#00585d] hover:translate-x-0.5"
+                      >
+                        <FaArrowRight size={11} />
+                      </Link>
+                    </div>
+                  </div>
+                </div>
               ))
             )}
           </div>
         </div>
 
         {/* right scroll button */}
-     
       </div>
     </div>
   );

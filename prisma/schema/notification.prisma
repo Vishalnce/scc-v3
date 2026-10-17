@@ -1,10 +1,10 @@
 model Notification {
-  id        String   @id @default(cuid())
+  id        String           @id @default(cuid())
   title     String
   path      String
-  type      NotificationType
+  createdAt DateTime         @default(now())
   entityId  Int
-  createdAt DateTime @default(now())
+  type      NotificationType
 }
 
 enum NotificationType {

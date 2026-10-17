@@ -19,6 +19,7 @@ type Post = {
   category: string; // e.g. "pre" or "mains"
   subject: string; // e.g. "reasoning", "gs1"
   topic: string;
+  type?: "quiz" | "comprehension";
 
   createdAt: string;
 };
@@ -41,9 +42,12 @@ async function fetchPosts(
   if (category) params.append("category", category);
   if (subject) params.append("subject", subject);
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/en/quiz/client?${params.toString()}`, {
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_SITE_URL}/api/en/quiz/client?${params.toString()}`,
+    {
+      cache: "no-store",
+    },
+  );
 
   return res.json();
 }
@@ -135,7 +139,7 @@ export default async function Page({
 
       <div className="dark:bg-[#191919]">
         {/* Filter + Alert */}
-        <div className="flex dark:bg-[#191919] flex-row justify-between items-center mx-auto w-[90%] pt-2 ">
+        <div className="flex dark:bg-[#191919] flex-row justify-between items-center mx-auto w-[90%] ">
           <QuizFilter />
           <div className="max-md:hidden">
             <p className="bg-[image:var(--color-my-yellow-alert)] dark:text-black max-lg:text-sm px-4 py-2 rounded-4xl text-center">
@@ -146,87 +150,108 @@ export default async function Page({
 
         {/* Add Post Button */}
 
-        {session?.user?.role === "ADMIN" ? (
-          <div className="w-[90%] dark:bg-[#191919] mx-auto m-6">
-            <Link href="/admin/quiz-editor">
-              <button className="p-2 px-6 bg-[#007076] rounded-full text-center text-white">
-                Add Quiz
-              </button>
-            </Link>
-          </div>
-        ) : (
-          ""
-        )}
+        <div className="w-[90%] dark:bg-[#191919] mx-auto m-6">
+          {session?.user?.role === "ADMIN" ? (
+            <div className="w-[90%] dark:bg-[#191919] mx-auto m-6 max-md:hidden">
+              <Link href="/admin/quiz-editor">
+                <button className="p-2 px-6 bg-[#007076] rounded-full text-center text-white">
+                  Add Quiz
+                </button>
+              </Link>
+            </div>
+          ) : (
+            ""
+          )}
+        </div>
 
         {/* Post List */}
         <div className="flex md:flex-wrap  max-md:flex-col max-md:items-center justify-between w-[90%] mx-auto   gap-9">
-         {posts.map((post: any, index: number) => {
-  const color = colors[index % colors.length];
+          {posts.map((post: any, index: number) => {
+            const color = colors[index % colors.length];
 
-  return (
-    <div
-      key={post.id}
-      className="flex flex-col w-[30%] max-md:w-[90%] rounded-2xl bg-white dark:bg-[#242424] shadow-[0_0_6px_rgba(0,0,0,0.2)] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]    hover:-translate-y-2 hover:shadow-[0_10px_25px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_rgba(0,0,0,0.45)]
+            return (
+              <div
+                key={post.id}
+                className="flex flex-col w-[30%] max-md:w-[90%] rounded-2xl bg-white dark:bg-[#242424] shadow-[0_0_6px_rgba(0,0,0,0.2)] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]    hover:-translate-y-2 hover:shadow-[0_10px_25px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_10px_25px_rgba(0,0,0,0.45)]
                   transition-all duration-300 ease-out"
-    >
-      {/* Header */}
-      <div
-        className={`flex flex-col items-start ${color.bg} dark:bg-[#303030] px-8 pt-4 rounded-t-2xl min-h-[93px]`}
-      >
-        <p className="bg-[#FFFFFF80] dark:bg-[#ffffff15] text-sm px-3 rounded-full py-1 inline-block capitalize text-gray-800 dark:text-gray-200">
-          {post.subject}
-        </p>
+              >
+                {/* Header */}
+                <div
+                  className={`flex flex-col items-start ${color.bg} dark:bg-[#303030] px-8 pt-4 rounded-t-2xl min-h-[93px]`}
+                >
+                  <div className="flex items-center gap-2">
+                   <p className="bg-[#FFFFFF80] dark:bg-[#ffffff15] text-xs md:text-sm px-3 rounded-full py-1 inline-block capitalize text-gray-800 dark:text-gray-200 whitespace-nowrap">
+  {post.subject}
+</p>
+                    {post.type === "comprehension" && (
+                      <span className="bg-teal-700 text-white text-xs px-2.5 py-1 rounded-full font-semibold">
+                        Comprehension
+                      </span>
+                    )}
+                  </div>
 
-        <p className="text-lg font-bold py-4 line-clamp-2 text-gray-900 dark:text-white">
-          {post.title}
-        </p>
-      </div>
+                  <p className="text-lg font-bold py-4 line-clamp-2 max-md:line-clamp-none text-gray-900 dark:text-white">
+                    {post.title}
+                  </p>
+                </div>
 
-      {/* Footer */}
-      <div className="flex flex-row gap-4 relative bg-white dark:bg-[#242424] py-4 px-8 rounded-2xl">
-        <div className="flex items-center gap-2 text-my-text-color dark:text-gray-300">
-          <SlCalender />
-          <p>
-            {new Date(post.createdAt).toLocaleDateString("en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-            })}
-          </p>
-        </div>
+                {/* Footer */}
+                <div className="flex flex-row gap-4 relative bg-white dark:bg-[#242424] py-4 px-8 rounded-2xl">
+                  <div className="flex items-center gap-2 text-my-text-color dark:text-gray-300">
+                    <SlCalender />
+                    <p>
+                      <span className="md:hidden">
+                        {new Date(post.createdAt).toLocaleDateString("en-US", {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
 
-        <div className="flex items-center gap-1 text-my-text-color dark:text-gray-300">
-          <CiClock2 />
-          <p>{Math.ceil(post.timeLimit)} Min</p>
-        </div>
+                      <span className="hidden md:inline">
+                        {new Date(post.createdAt).toLocaleDateString("en-US", {
+                          month: "long",
+                          day: "numeric",
+                          year: "numeric",
+                        })}
+                      </span>
+                    </p>
+                  </div>
 
-        {/* Floating Icon */}
-        <Link
-          href={{
-            pathname: `/quiz-test/${post.id}`,
-            // query: { page:page }, // pass your page variable here
-          }}
-        >
-          <div className="absolute -top-5 right-8 p-2 bg-white dark:bg-[#303030] shadow-[0_0_6px_rgba(0,0,0,0.2)] dark:shadow-[0_0_6px_rgba(0,0,0,0.6)] rounded-full pointer">
-            <GoChevronRight
-              className={`my-auto size-6 ${color.icon}`}
-            />
-          </div>
-        </Link>
-      </div>
+                  <div className="flex items-center gap-1 whitespace-nowrap text-my-text-color dark:text-gray-300">
+                    <CiClock2 />
+                    <p>{Math.ceil(post.timeLimit)} Min</p>
+                  </div>
 
-      {session?.user?.role === "ADMIN" ? (
-        <div className="flex flex-row items-center justify-around max-md:hidden">
-          <EditButton id={post.id} />
+                  {/* Floating Icon */}
+                  <Link
+                    href={{
+                      pathname: `/quiz-test/${post.id}`,
+                      query: {
+                        type: post.type || "quiz",
+                      },
+                    }}
+                  >
+                    <div className="absolute -top-5 right-8 p-2 bg-white dark:bg-[#303030] shadow-[0_0_6px_rgba(0,0,0,0.2)] dark:shadow-[0_0_6px_rgba(0,0,0,0.6)] rounded-full pointer">
+                      <GoChevronRight
+                        className={`my-auto size-6 ${color.icon}`}
+                      />
+                    </div>
+                  </Link>
+                </div>
 
-          <DeleteButton id={post.id} />
-        </div>
-      ) : (
-        ""
-      )}
-    </div>
-  );
-})}
+                {session?.user?.role === "ADMIN" ? (
+                  <div className="flex flex-row items-center justify-around max-md:hidden">
+                    <EditButton id={post.id} />
+
+                    <DeleteButton id={post.id} />
+                  </div>
+                ) : (
+                  ""
+                )}
+              </div>
+            );
+          })}
         </div>
 
         {/* edit and delete button */}

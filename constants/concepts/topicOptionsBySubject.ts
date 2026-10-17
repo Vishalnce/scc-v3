@@ -25,6 +25,11 @@ export const topicOptionsBySubject: Record<string, TopicOption[]> = {
     { label: "Ratio & Proportion", value: "ratio-proportion" },
 
     { label: "Profit & Loss", value: "profit-loss" },
+    { label: "HCF, LCM & Divisibility", value: "hcf-lcm-divisibility" },
+    { label: "Pipes & Cisterns", value: "pipes-cisterns" },
+    { label: "Boats & Streams", value: "boats-streams" },
+    { label: "Coordinate Geometry", value: "coordinate-geometry" },
+ 
 
     { label: "Percentages", value: "percentages" },
 
@@ -39,6 +44,7 @@ export const topicOptionsBySubject: Record<string, TopicOption[]> = {
     { label: "Trigonometry", value: "trigonometry" },
     { label: "Statistics", value: "statistics" },
     { label: "Geometry", value: "geometry" },
+       { label: "Mock Practice Sets", value: "mock-practice-sets" },
   ],
   "reasoning-general": [
     { label: "Seating Arrangement", value: "seating-arrangement" },
@@ -128,17 +134,14 @@ export const topicOptionsBySubject: Record<string, TopicOption[]> = {
     { label: "Trigonometry", value: "trigonometry" },
     { label: "Statistics", value: "statistics" },
     { label: "Geometry", value: "geometry" },
-
-    
   ],
 
-    "pyq": [
+  pyq: [
     { label: "Quantitative Aptitude", value: "quantitative-apptitude" },
     { label: "Reasoning & General Intelligence", value: "reasoning-general" },
     { label: "General Awareness", value: "general-awareness" },
     { label: "Mathematical Abilities", value: "mathematical-abilities" },
     { label: "Computer Knowledge", value: "computer-knowledge" },
     { label: "English Comprehension", value: "english-comprehension" },
-   
   ],
 };

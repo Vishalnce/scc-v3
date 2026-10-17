@@ -248,7 +248,7 @@ export default function MarksCard({
       </div>
 
       {/*  4 Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-2 md:grid-cols-2 gap-4 mb-6">
         {/* Correct */}
         <div className="bg-[#E0F8E6] border-2 border-[#11C352] dark:bg-[#2a2a2a] shadow rounded-lg py-4 text-center">
           <p className="text-2xl  text-[#11C352] font-extrabold">{correctCount}</p>

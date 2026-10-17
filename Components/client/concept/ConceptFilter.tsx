@@ -85,26 +85,10 @@ const Filter = () => {
   return (
     <>
       {/* left side  */}
-      <div className="max-md:w-full max-md:flex-wrap flex flex-row items-center max-md:justify-around gap-4 max-sm:gap-1   ">
+      <div className="max-md:w-full max-md:flex-wrap flex flex-row items-center max-md:justify-around gap-4 max-sm:gap-1 max-md:pt-4  ">
         {/* date  */}
 
-        {/* <div className="relative w-[160px]">
-          <DatePicker
-          isClearable
-            className="w-full pl-8 pr-4 py-2 text-md border-2 rounded-full bg-transparent placeholder:text-[#6C6C6C] dark:placeholder:text-[#C2C2C2] focus:outline-none focus:ring-0"
-            selected={date}
-            onChange={handleDateChange}
-            closeOnScroll={false}
-            placeholderText="DD/MM/YYYY"
-            dateFormat="dd/MM/yyyy"
-            showMonthDropdown
-            showYearDropdown
-            scrollableYearDropdown
-            calendarClassName="z-50 "
-          />
-          <FiCalendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 pointer-events-none" />
-        </div>
-         */}
+     
 
         {/*  selection */}
             <div className="w-[160px] max-md:w-[110px] min-w-[110px] shrink-0">

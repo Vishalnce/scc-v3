@@ -108,6 +108,31 @@ export const topicOptions = [
     value: "statistics",
   },
   { subject: "quantitative-apptitude", label: "Geometry", value: "geometry" },
+  {
+    subject: "quantitative-apptitude",
+    label: "HCF, LCM & Divisibility",
+    value: "hcf-lcm-divisibility",
+  },
+  {
+    subject: "quantitative-apptitude",
+    label: "Pipes & Cisterns",
+    value: "pipes-cisterns",
+  },
+  {
+    subject: "quantitative-apptitude",
+    label: "Boats & Streams",
+    value: "boats-streams",
+  },
+  {
+    subject: "quantitative-apptitude",
+    label: "Coordinate Geometry",
+    value: "coordinate-geometry",
+  },
+  {
+    subject: "quantitative-apptitude",
+    label: "Mock Practice Sets & PYQs",
+    value: "mock-practice-sets-pyqs",
+  },
 
   // Reasoning
   {
@@ -216,7 +241,7 @@ export const topicOptions = [
     value: "coding",
   },
 
-   // Quantitative Aptitude
+  // Quantitative Aptitude
   {
     subject: "mathematical-abilities",
     label: "Arithmetic",

@@ -2,20 +2,16 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import CountdownTimer from "./CountdownTimer";
 import { FaRegCircle } from "react-icons/fa";
-import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
-import Quiz from "@/Components/ui/client/home/smallQuiz/SamllQuizMain";
-import { CiClock1 } from "react-icons/ci";
-import { set } from "date-fns";
+
 import Image from "next/image";
-import { MdKeyboardArrowUp, MdKeyboardArrowDown } from "react-icons/md";
-import { RiCheckboxCircleFill, RiCheckboxCircleLine } from "react-icons/ri";
+
 import {
   IoCheckmarkCircle,
   IoCheckmarkCircleOutline,
-  IoRocketOutline,
+
 } from "react-icons/io5";
 import { IoIosArrowUp } from "react-icons/io";
-import { CgDanger } from "react-icons/cg";
+
 type quiz = {
   id: string;
   quizId: number;
@@ -201,13 +197,12 @@ export default function QuizTest({
 
   //
 
-
-useEffect(() => {
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth",
-  });
-}, [current]);
+  useEffect(() => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  }, [current]);
   return (
     <>
       <div className=" dark:bg-black  ">
@@ -341,11 +336,14 @@ useEffect(() => {
 
           {/*--------------- right question and submit box ----------------  */}
 
-          <div    className=" shadow-[0_0_9px_rgba(0,0,0,0.2)] top-2 rounded-2xl my-2 w-[70%] dark:bg-[#313131]   py-2 max-md:w-full">
+          <div className=" shadow-[0_0_9px_rgba(0,0,0,0.2)] top-2 rounded-2xl my-2 w-[70%] dark:bg-[#313131]   py-2 max-md:w-full">
             {/* topic name and  and timer */}
 
             <div className="flex flex-row justify-between py-2  my-2 px-4 ">
-              <p className="capitalize bg-[#FFE5F4] px-2  rounded-xl  "> {topic}</p>
+              <p className="capitalize bg-[#FFE5F4] px-2  rounded-xl  ">
+                {" "}
+                {topic}
+              </p>
               <CountdownTimer
                 minutes={timeLimit}
                 onFinish={handleTimerFinish}
@@ -355,7 +353,7 @@ useEffect(() => {
 
             {/* question div and nav */}
 
-            <div   className="flex flex-col justify-start items-center  max-sm:w-full     rounded-2xl max-sm:pb-4">
+            <div className="flex flex-col justify-start items-center  max-sm:w-full     rounded-2xl max-sm:pb-4">
               {/* top heaeding */}
               <div className="  flex flex-row   justify-between items-center  w-full   px-4">
                 {/* level */}
@@ -371,13 +369,13 @@ useEffect(() => {
                 </div>
 
                 {/*  level and marks  */}
-                <div className="flex flex-row justify-between items-center  ">
-                  <div className=" flex flex-row  gap-2">
-                    <p className="w-[50px] text-center text-sm font-semibold  rounded-xl bg-[#EBFFE4] text-[#11C352] border-2 p-2 ">
+                <div className="flex flex-row justify-between items-center">
+                  <div className="flex flex-row gap-2">
+                    <p className="w-[50px] shrink-0 whitespace-nowrap text-center text-sm font-semibold rounded-xl bg-[#EBFFE4] text-[#11C352] border-2 p-2">
                       + {q.marksPositive}
                     </p>
 
-                    <p className="w-[50px] text-center text-sm font-semibold  rounded-xl bg-[#FDE9E9] text-[#F14343] border-2 p-2  ">
+                    <p className="w-[50px] shrink-0 whitespace-nowrap text-center text-sm font-semibold rounded-xl bg-[#FDE9E9] text-[#F14343] border-2 p-2">
                       - {q.marksNegative}
                     </p>
                   </div>
@@ -393,7 +391,9 @@ useEffect(() => {
                   <div
                     className={`w-full px-4    py-3 flex flex-col justify-between gap-2  max-sm:flex-col  `}
                   >
-                    <p className={`font-bold dark:text-white  w-full `}> <span className="text-lg"> Question {current + 1}: </span>
+                    <p className={`font-bold dark:text-white  w-full `}>
+                      {" "}
+                      <span className="text-lg"> Question {current + 1}: </span>
                       {q.questionText}
                     </p>
 
@@ -412,7 +412,10 @@ useEffect(() => {
 
                   {/* option */}
 
-                  <p className="text-lg font-bold px-4 dark:text-white"> Options:-</p>
+                  <p className="text-lg font-bold px-4 dark:text-white">
+                    {" "}
+                    Options:-
+                  </p>
 
                   <div className="flex flex-row justify-between items-stretch  w-full px-4 ">
                     <div
@@ -549,131 +552,104 @@ useEffect(() => {
         </div>
       </div>
 
-     {showSubmitModal && (
-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+      {showSubmitModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4">
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#242424] shadow-xl p-5 sm:p-6">
+            {/* Header */}
+            <div className="flex items-center gap-3">
+              {/* icon */}
+              <div className="shrink-0">{/* Your icon here */}</div>
 
-    <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#242424] shadow-xl p-5 sm:p-6">
+              {/* text */}
+              <div>
+                <p className="font-semibold text-xl max-md:text-lg text-gray-900 dark:text-white">
+                  Submit Quiz ?
+                </p>
 
-      {/* Header */}
-      <div className="flex items-center gap-3">
+                <p className="text-[#6F6F6F] dark:text-gray-300 max-md:text-sm mt-1">
+                  Once submitted, answers cannot be changed
+                </p>
+              </div>
+            </div>
 
-        {/* icon */}
-        <div className="shrink-0">
-          {/* Your icon here */}
+            {/* Stats */}
+            <div className="mt-5">
+              <div className="grid grid-cols-2 gap-3">
+                {/* Total Questions */}
+                <div className="border border-[#24B3CB] bg-[#E9F3FF] rounded-xl p-3 sm:p-4 text-center">
+                  <p className="text-2xl sm:text-3xl text-[#24B3CB] font-semibold">
+                    {questions.length}
+                  </p>
+
+                  <p className="text-my-text-color font-medium text-sm mt-1">
+                    Total Questions
+                  </p>
+                </div>
+
+                {/* Attempted */}
+                <div className="border border-[#11C352] bg-[#EBFFE4] rounded-xl p-3 sm:p-4 text-center">
+                  <p className="text-2xl sm:text-3xl text-[#11C352] font-semibold">
+                    {counts.answered}
+                  </p>
+
+                  <p className="text-my-text-color font-medium text-sm mt-1">
+                    Attempted
+                  </p>
+                </div>
+
+                {/* Skipped */}
+                <div className="border border-[#F89716] bg-[#FFF1DF] rounded-xl p-3 sm:p-4 text-center">
+                  <p className="text-2xl sm:text-3xl text-[#F89716] font-semibold">
+                    {counts.notAnswered + counts.notVisited}
+                  </p>
+
+                  <p className="text-my-text-color font-medium text-sm mt-1">
+                    Skipped
+                  </p>
+                </div>
+
+                {/* Time Left */}
+                <div className="border border-[#D63895] bg-[#FFE5F4] rounded-xl p-3 sm:p-4 text-center">
+                  <p className="text-2xl sm:text-3xl text-[#D63895] font-semibold">
+                    {formatTime(remainingTime)}
+                  </p>
+
+                  <p className="text-my-text-color font-medium text-sm mt-1">
+                    Time Left
+                  </p>
+                </div>
+              </div>
+
+              {/* Warning */}
+              {counts.notAnswered + counts.notVisited > 0 && (
+                <p className="text-red-500 text-sm mt-4 text-center">
+                  ⚠ You still have unanswered questions
+                </p>
+              )}
+            </div>
+
+            {/* Buttons */}
+            <div className="flex gap-3 sm:gap-4 mt-6">
+              <button
+                onClick={() => setShowSubmitModal(false)}
+                className="w-full border-2 border-[#047077] text-[#047077] dark:text-[#5fd1d7] py-2.5 rounded-lg font-medium hover:bg-[#047077]/5 transition"
+              >
+                Continue
+              </button>
+
+              <button
+                onClick={() => {
+                  setShowSubmitModal(false);
+                  handleSubmit();
+                }}
+                className="w-full bg-[#047077] border-2 border-[#047077] text-white py-2.5 rounded-lg font-medium hover:bg-[#035c62] transition"
+              >
+                Submit
+              </button>
+            </div>
+          </div>
         </div>
-
-        {/* text */}
-        <div>
-          <p className="font-semibold text-xl max-md:text-lg text-gray-900 dark:text-white">
-            Submit Quiz ?
-          </p>
-
-          <p className="text-[#6F6F6F] dark:text-gray-300 max-md:text-sm mt-1">
-            Once submitted, answers cannot be changed
-          </p>
-        </div>
-
-      </div>
-
-
-      {/* Stats */}
-      <div className="mt-5">
-
-        <div className="grid grid-cols-2 gap-3">
-
-          {/* Total Questions */}
-          <div className="border border-[#24B3CB] bg-[#E9F3FF] rounded-xl p-3 sm:p-4 text-center">
-
-            <p className="text-2xl sm:text-3xl text-[#24B3CB] font-semibold">
-              {questions.length}
-            </p>
-
-            <p className="text-my-text-color font-medium text-sm mt-1">
-              Total Questions
-            </p>
-
-          </div>
-
-
-          {/* Attempted */}
-          <div className="border border-[#11C352] bg-[#EBFFE4] rounded-xl p-3 sm:p-4 text-center">
-
-            <p className="text-2xl sm:text-3xl text-[#11C352] font-semibold">
-              {counts.answered}
-            </p>
-
-            <p className="text-my-text-color font-medium text-sm mt-1">
-              Attempted
-            </p>
-
-          </div>
-
-
-          {/* Skipped */}
-          <div className="border border-[#F89716] bg-[#FFF1DF] rounded-xl p-3 sm:p-4 text-center">
-
-            <p className="text-2xl sm:text-3xl text-[#F89716] font-semibold">
-              {counts.notAnswered + counts.notVisited}
-            </p>
-
-            <p className="text-my-text-color font-medium text-sm mt-1">
-              Skipped
-            </p>
-
-          </div>
-
-
-          {/* Time Left */}
-          <div className="border border-[#D63895] bg-[#FFE5F4] rounded-xl p-3 sm:p-4 text-center">
-
-            <p className="text-2xl sm:text-3xl text-[#D63895] font-semibold">
-              {formatTime(remainingTime)}
-            </p>
-
-            <p className="text-my-text-color font-medium text-sm mt-1">
-              Time Left
-            </p>
-
-          </div>
-
-        </div>
-
-
-        {/* Warning */}
-        {counts.notAnswered + counts.notVisited > 0 && (
-          <p className="text-red-500 text-sm mt-4 text-center">
-            ⚠ You still have unanswered questions
-          </p>
-        )}
-
-      </div>
-
-
-      {/* Buttons */}
-      <div className="flex gap-3 sm:gap-4 mt-6">
-
-        <button
-          onClick={() => setShowSubmitModal(false)}
-          className="w-full border-2 border-[#047077] text-[#047077] dark:text-[#5fd1d7] py-2.5 rounded-lg font-medium hover:bg-[#047077]/5 transition"
-        >
-          Continue
-        </button>
-
-        <button
-          onClick={() => {
-            setShowSubmitModal(false);
-            handleSubmit();
-          }}
-          className="w-full bg-[#047077] border-2 border-[#047077] text-white py-2.5 rounded-lg font-medium hover:bg-[#035c62] transition"
-        >
-          Submit
-        </button>
-
-      </div>
-
-    </div>
-  </div>
-)}
+      )}
     </>
   );
 }

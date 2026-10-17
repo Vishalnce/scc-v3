@@ -1,7 +1,7 @@
 model Editorial {
-  id          Int      @id @default(autoincrement())
+  id          Int             @id @default(autoincrement())
   title       String
-  slug        String   @unique
+  slug        String          @unique
   image       String
   alt         String
   topic       String
@@ -10,31 +10,21 @@ model Editorial {
   description String
   editorHtml  String
   toc         String
-    timeToRead   Float
-  timeLimit Float     @default(15)
-  createdAt   DateTime @default(now())
-  comments Comment[]
+  createdAt   DateTime        @default(now())
+  timeLimit   Float           @default(15)
+  timeToRead  Float
+  comments    Comment[]
   blogQuizzes EditorialQuiz[]
 }
 
-
-
-
 model EditorialQuiz {
-
-  
-  id            String   @id @default(uuid())
-  editorialId        Int
-  editorial     Editorial @relation(fields: [editorialId], references: [id],onDelete: Cascade)
-  questionText  String?  
-
-  options       Json     // Example: [{ text: "Option 1", image: "url" }, { text: "Option 2"// }]
-
+  id            String    @id @default(uuid())
+  editorialId   Int
+  questionText  String?
+  options       Json
   solutionText  String?
-
   correctOption Int
-
-
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  editorial     Editorial @relation(fields: [editorialId], references: [id], onDelete: Cascade)
 }

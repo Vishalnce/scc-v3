@@ -66,42 +66,49 @@ function Smart() {
       <div className=" mx-auto    flex rounded-xl flex-col md:px-8 py-2 md:mt-4">
         <div className=" grid grid-cols-2 max-md:grid-cols-1 space-x-6">
           {/* card 1 */}
-          <div className="   ">
-            {/* heafding */}
-            <div>
-              <p className="font-bold text-2xl dark:text-white">Smart Performance Reports</p>
-              <p className="text-[#6F6F6F] dark:text-white">
-                Identify gaps and improve accuracy.
-              </p>
-            </div>
-            {/* boady  */}
+        <div>
+  {/* heading */}
+  <div>
+    <p className="font-bold text-2xl max-md:text-xl dark:text-white">
+      Smart Performance Reports
+    </p>
 
-            <div className=" grid grid-cols-2 gap-3 py-4">
-              {data.map((item) => (
-                <div key={item.title} className = " space-y-2">
-                  <div
-                    className={`border-2 rounded-2xl ${item.border} flex flex-col items-center py-6 ${item.bg} dark:bg-[#353534]`}
-                  >
-                    <p
-                      className={`font-bold text-3xl max-md:text-lg ${item.textcolour}`}
-                    >
-                      {" "}
-                      {item.percentage}
-                    </p>
-                    <p className="text-xl text-[#6F6F6F] dark:text-white"> {item.title}</p>
-                  </div>
+    <p className="text-[#6F6F6F] dark:text-gray-300 max-md:text-sm mt-1">
+      Identify gaps and improve accuracy.
+    </p>
+  </div>
 
-                  <div className="flex items-center justify-center gap-2 text-center">
-                    <div className={`p-1 rounded-2xl ${item.iconbg}`}>
-                      {item.icon}
-                    </div>
+  {/* body */}
+  <div className="grid grid-cols-2 gap-3 py-5 max-md:gap-2">
+    {data.map((item) => (
+      <div key={item.title} className="space-y-2">
+        <div
+          className={`border-2 rounded-2xl ${item.border} flex flex-col items-center justify-center py-6 max-md:py-4 ${item.bg} dark:bg-[#353534] shadow-[0_2px_8px_rgba(0,0,0,0.06)]`}
+        >
+          <p
+            className={`font-bold text-3xl max-md:text-xl leading-tight ${item.textcolour}`}
+          >
+            {item.percentage}
+          </p>
 
-                    <p className="text-lg text-[#6F6F6F] dark:text-white">{item.des}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <p className="text-xl max-md:text-sm text-[#6F6F6F] dark:text-white mt-1">
+            {item.title}
+          </p>
+        </div>
+
+        <div className="flex items-center justify-center gap-2 text-center">
+          <div className={`p-1.5 rounded-full shrink-0 ${item.iconbg}`}>
+            {item.icon}
           </div>
+
+          <p className="text-lg max-md:text-xs text-[#6F6F6F] dark:text-white leading-snug">
+            {item.des}
+          </p>
+        </div>
+      </div>
+    ))}
+  </div>
+</div>
 
           {/* card 2 */}
           <div className="  shadow-[0_0_9px_rgba(0,0,0,0.2)] dark:bg-black py-4 rounded-xl ">

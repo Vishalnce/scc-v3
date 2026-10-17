@@ -87,7 +87,7 @@ function handleSubmit(): void {
   return (
     <>
       {/* left side  */}
-      <div className="max-md:w-full max-md:flex-wrap flex flex-row items-center max-md:justify-around gap-4 max-sm:gap-1   ">
+      <div className="max-md:w-full max-md:flex-wrap flex flex-row items-center max-md:justify-around gap-4 max-sm:gap-1 max-md:pt-4  ">
         {/* date  */}
 
         {/* <div className="relative w-[160px]">

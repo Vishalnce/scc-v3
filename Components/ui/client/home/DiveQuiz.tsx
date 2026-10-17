@@ -158,51 +158,51 @@ const Tier2: any = [
             </p>
           </div>
           {/* buttons */}
-          <div className="w-[23%] max-md:w-full flex flex-row max-md:flex-row max-md:py-4 justify-between  items-center ">
-            <div>
-              <button
-                onClick={() => setTierChange("for-tier1")}
-                className={`px-4 py-1  rounded-xl text-lg  max-md:py-2 max-md:px-8 max-sm:text-sm whitespace-nowrap min-w-[100px] flex flex-row gap-2  ${tierChange === "for-tier1" ? "bg-[#047077] border-[#047077] border-2" : "border-2 border-[text-[#6F6F6F] dark:text-white dark:border-white"}`}
-              >
-                <div
-                  className={`${tierChange === "for-tier1" ? "text-white" : "text-[#6F6F6F]"}`}
-                >
-                  <HiOutlineChartSquareBar
-                    className={`my-auto size-7 ${tierChange === "for-tier1" ? "text-white" : "text-[#6F6F6F]"}`}
-                  />{" "}
-                </div>
-                <p
-                  className={` my-auto ${tierChange === "for-tier1" ? "text-white" : "text-[#6F6F6F]"}`}
-                >
-                  {" "}
-                  Tier 1
-                </p>
-              </button>
-            </div>
-
-            <div>
-              <button
-                onClick={() => {
-                  setTierChange("for-tier2");
-                }}
-                className={`px-6 py-1 border-2 rounded-xl text-lg   max-md:py-2 max-md:px-8  max-sm:text-sm whitespace-nowrap min-w-[100px] flex flex-row gap-2  ${tierChange === "for-tier2" ? "bg-[#047077] border-2 border-[#047077]" : "border-2 border-[text-[#6F6F6F] dark:text-white dark:border-white"}`}
-              >
-                <div
-                  className={`${tierChange === "for-tier2" ? "text-white" : "text-[#6F6F6F]"}`}
-                >
-                  <HiOutlineChartSquareBar
-                    className={` my-auto size-7 ${tierChange === "for-tier2" ? "text-white" : "text-[#6F6F6F]"}`}
-                  />
-                </div>
-                <p
-                  className={` my-auto ${tierChange === "for-tier2" ? "text-white" : "text-[#6F6F6F]"}`}
-                >
-                  {" "}
-                  Tier 2
-                </p>
-              </button>
-            </div>
-          </div>
+          <div className="w-[23%]  max-md:w-full flex flex-row max-md:flex-row max-md:py-2 justify-between  items-center ">
+                       <div>
+                         <button
+                           onClick={() => setTierChange("for-tier1")}
+                           className={`px-4 py-1  rounded-xl text-lg max-md:py-2 max-md:px-10 max-sm:text-sm whitespace-nowrap min-w-[100px] flex flex-row gap-2   ${tierChange === "for-tier1" ? "bg-[#047077] border-[#047077] border-2" : "border-2 border-[text-[#6F6F6F] dark:text-white dark:border-white"}`}
+                         >
+                           <div
+                             className={`${tierChange === "for-tier1" ? "text-white" : "text-[#6F6F6F]"}`}
+                           >
+                             <HiOutlineChartSquareBar
+                               className={` dark:text-white my-auto size-7 max-md:size-6 ${tierChange === "for-tier1" ? "text-white" : "text-[#6F6F6F]"}`}
+                             />{" "}
+                           </div>
+                           <p
+                             className={ ` dark:text-white my-auto ${tierChange === "for-tier1" ? "text-white" : "text-[#6F6F6F]"}`}
+                           >
+                             {" "}
+                             Tier 1
+                           </p>
+                         </button>
+                       </div>
+         
+                       <div>
+                         <button
+                           onClick={() => {
+                             setTierChange("for-tier2");
+                           }}
+                           className={`px-6 py-1 border-2 rounded-xl text-lg  max-md:py-2 max-md:px-10   max-sm:text-sm whitespace-nowrap min-w-[100px] flex flex-row gap-2  ${tierChange === "for-tier2" ? "bg-[#047077] border-2 border-[#047077]" : "border-2 border-[text-[#6F6F6F] dark:text-white dark:border-white"}`}
+                         >
+                           <div
+                             className={`${tierChange === "for-tier2" ? "text-white" : "text-[#6F6F6F]"}`}
+                           >
+                             <HiOutlineChartSquareBar
+                               className={` dark:text-white my-auto size-7 max-md:size-6 ${tierChange === "for-tier2" ? "text-white" : "text-[#6F6F6F]"}`}
+                             />
+                           </div>
+                           <p
+                             className={` dark:text-white my-auto ${tierChange === "for-tier2" ? "text-white" : "text-[#6F6F6F]"}`}
+                           >
+                             {" "}
+                             Tier 2
+                           </p>
+                         </button>
+                       </div>
+                     </div>
         </header>
 
         {/* main boady */}

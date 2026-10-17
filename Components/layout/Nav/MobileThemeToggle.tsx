@@ -4,38 +4,44 @@ import { useTheme } from "next-themes";
 import { IoMoon, IoSunnyOutline } from "react-icons/io5";
 
 function MobileThemeToggle()  {
-   const { theme, setTheme } = useTheme();
+   const { resolvedTheme, setTheme } = useTheme();
+
+  const toggleTheme = () => {
+    setTheme(resolvedTheme === "dark" ? "light" : "dark");
+  };
+
   return (
-   <div className="rounded-full flex flex-row justify-between gap-2 bg-[#F4F4FC] dark:bg-black py-2 px-6">
-      
-      {/* Light */}
+    <div className="flex h-8 w-[130px] items-center justify-between rounded-full bg-[#F4F4FC] px-2 shadow-sm dark:bg-black">
       <button
+        type="button"
         onClick={() => setTheme("light")}
-        className={`flex items-center gap-2 px-8 py-1 rounded-full text-sm transition
-        ${
-          theme === "light"
-            ? "bg-white"
-            : "text-black"
-        }`}
+        aria-label="Use light theme"
+        className="flex h-6 w-6 items-center justify-center rounded-full"
       >
-        <IoSunnyOutline className="size-5 text-amber-400"  />
-      <p className="dark:text-white">  Light </p>
+        <IoSunnyOutline className="size-[19px] text-amber-400" />
       </button>
 
-      {/* Dark */}
       <button
-        onClick={() => setTheme("dark")}
-        className={`flex items-center gap-2 px-8 py-1 rounded-full text-sm transition 
-        ${
-          theme === "dark"
-            ? "bg-white"
-            : "text-black"
-        }`}
+        type="button"
+        onClick={toggleTheme}
+        aria-label="Toggle theme"
+        className="relative h-6 w-10 rounded-full bg-[#1197a3]"
       >
-        <IoMoon className="size-5" />
-      <p className="">  Dark </p>
+        <span
+          className={`absolute left-0.5 top-0.5 size-5 rounded-full bg-white shadow-sm transition-transform duration-200 ${
+            resolvedTheme === "dark" ? "translate-x-4" : "translate-x-0"
+          }`}
+        />
       </button>
 
+      <button
+        type="button"
+        onClick={() => setTheme("dark")}
+        aria-label="Use dark theme"
+        className="flex h-6 w-6 items-center justify-center rounded-full"
+      >
+        <IoMoon className="size-[18px] text-slate-500" />
+      </button>
     </div>
   );
   

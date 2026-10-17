@@ -68,7 +68,6 @@ function What() {
       text3: "SSC-relevant questions only",
     },
 
-    
     {
       border: "border-[#E38688] ",
       bg: "bg-[#FFF4F4]",
@@ -91,7 +90,9 @@ function What() {
         >
           {/* heading */}
           <div className="flex flex-col my-4 ">
-            <p className="font-bold text-2xl dark:text-white">What You’ll Practice</p>
+            <p className="font-bold text-2xl dark:text-white">
+              What You’ll Practice
+            </p>
             <p className="text-[#6F6F6F] dark:text-white">
               Comprehensive coverage across all SSC CGL subjects
             </p>
@@ -102,10 +103,10 @@ function What() {
           <div className=" grid grid-cols-2 max-md:grid-cols-1 gap-6   ">
             {/* card 1 */}
 
-            {cards.map((item, index) => (
+            {cards.map((item) => (
               <div
                 key={item.text1}
-                className={`  max-md:w-[90%] rounded-2xl ${item.bg} ${item.border} dark:bg-[#353535] border-2 max-md:mx-auto `}
+                className={`  max-md:w-[100%] rounded-2xl ${item.bg} ${item.border} dark:bg-[#353535] border-2 max-md:mx-auto `}
               >
                 {/* heading  */}
                 <div
@@ -128,35 +129,41 @@ function What() {
 
                 {/* boady  */}
 
-                <div className=" px-8 py-4  flex flex-col gap-2 ">
-                  <div className=" flex flex-row gap-2">
-                    <div className={`p-2  ${item.checkbg} rounded-full`}>
-                      <FaCheck
-                        className={`my-auto ${item.checktext}  flex-none `}
-                      />
+                <div className="px-8 py-4 flex flex-col gap-2">
+                  <div className="flex flex-row gap-2 items-center">
+                    <div
+                      className={`p-2 ${item.checkbg} rounded-full shrink-0 flex items-center justify-center`}
+                    >
+                      <FaCheck className={`${item.checktext} size-4`} />
                     </div>
 
-                    <p className=" text-[#6F6F6F] dark:text-white">{item.text1} </p>
+                    <p className="text-[#6F6F6F] dark:text-white">
+                      {item.text1}
+                    </p>
                   </div>
 
-                  <div className=" flex flex-row gap-2">
-                    <div className={`p-2  ${item.checkbg} rounded-full`}>
-                      <FaCheck
-                        className={`my-auto ${item.checktext}  flex-none `}
-                      />
+                  <div className="flex flex-row gap-2 items-center">
+                    <div
+                      className={`p-2 ${item.checkbg} rounded-full shrink-0 flex items-center justify-center`}
+                    >
+                      <FaCheck className={`${item.checktext} size-4`} />
                     </div>
 
-                    <p className=" text-[#6F6F6F] dark:text-white">{item.text2}</p>
+                    <p className="text-[#6F6F6F] dark:text-white">
+                      {item.text2}
+                    </p>
                   </div>
 
-                  <div className=" flex flex-row gap-2">
-                    <div className={`p-2  ${item.checkbg} rounded-full`}>
-                      <FaCheck
-                        className={`my-auto ${item.checktext}  flex-none `}
-                      />
+                  <div className="flex flex-row gap-2 items-center">
+                    <div
+                      className={`p-2 ${item.checkbg} rounded-full shrink-0 flex items-center justify-center`}
+                    >
+                      <FaCheck className={`${item.checktext} size-4`} />
                     </div>
 
-                    <p className=" text-[#6F6F6F] dark:text-white">{item.text3}</p>
+                    <p className="text-[#6F6F6F] dark:text-white">
+                      {item.text3}
+                    </p>
                   </div>
                 </div>
               </div>

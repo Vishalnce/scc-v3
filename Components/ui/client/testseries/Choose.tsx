@@ -17,7 +17,7 @@ function Choose() {
               "
         >
           {/* heading */}
-          <div className="flex flex-col my-4">
+          <div className="flex flex-col my-4 md:my-5">
             <p className="font-bold text-2xl dark:text-white">
               Choose Your SSC CGL Stage
             </p>
@@ -29,9 +29,9 @@ function Choose() {
 
           {/* cards */}
 
-          <div className="  flex flex-row max-md:flex-col justify-between max-md:items-center ">
+          <div className="  flex flex-row max-md:flex-col justify-between max-md:items-center max-md:gap-10 ">
             {/* card 1 */}
-            <div className=" w-[45%] max-md:w-[90%] shadow-[0_0_9px_rgba(0,0,0,0.2)] rounded-2xl">
+            <div className=" w-[45%] max-md:w-[100%] shadow-[0_0_9px_rgba(0,0,0,0.2)] rounded-2xl">
               {/* heading  */}
               <div className="w-full dark:bg-[#292829] flex items-center px-8 py-4  rounded-t-xl gap-6 max-md:gap-4 bg-[#E9F3FF]">
                 {/* icon */}
@@ -52,46 +52,47 @@ function Choose() {
 
               {/* boady  */}
 
-              <div className=" dark:bg-[#141212] px-8 py-4  flex flex-col gap-2">
-                <div className=" flex flex-row gap-2">
-                  <div className="p-2 bg-[#EBFFE4] rounded-full">
-                    <FaCheck className="my-auto text-[#11C352] flex-none " />
-                  </div>
+           <div className="dark:bg-[#141212] px-8 py-4 flex flex-col gap-2">
+  <div className="flex flex-row gap-2 items-center">
+    <div className="p-2 bg-[#EBFFE4] rounded-full shrink-0">
+      <FaCheck className="text-[#11C352] size-4" />
+    </div>
 
-                  <p className=" text-[#6F6F6F] dark:text-white">
-                    Full-length mock tests{" "}
-                  </p>
-                </div>
+    <p className="text-[#6F6F6F] dark:text-white">
+      Full-length mock tests
+    </p>
+  </div>
 
-                <div className=" flex flex-row gap-2">
-                  <div className="p-2 bg-[#EBFFE4] rounded-full">
-                    <FaCheck className="my-auto text-[#11C352] flex-none " />
-                  </div>
+  <div className="flex flex-row gap-2 items-center">
+    <div className="p-2 bg-[#EBFFE4] rounded-full shrink-0">
+      <FaCheck className="text-[#11C352] size-4" />
+    </div>
 
-                  <p className=" text-[#6F6F6F] dark:text-white ">
-                    Subject-wise sectional tests
-                  </p>
-                </div>
+    <p className="text-[#6F6F6F] dark:text-white">
+      Subject-wise sectional tests
+    </p>
+  </div>
 
-                <div className=" flex flex-row gap-2">
-                  <div className="p-2 bg-[#EBFFE4] rounded-full">
-                    <FaCheck className="my-auto text-[#11C352] flex-none " />
-                  </div>
+  <div className="flex flex-row gap-2 items-center">
+    <div className="p-2 bg-[#EBFFE4] rounded-full shrink-0">
+      <FaCheck className="text-[#11C352] size-4" />
+    </div>
 
-                  <p className=" text-[#6F6F6F] dark:text-white ">
-                    Speed & accuracy focused
-                  </p>
-                </div>
-                <div className=" flex flex-row gap-2">
-                  <div className="p-2 bg-[#EBFFE4] rounded-full">
-                    <FaCheck className="my-auto text-[#11C352] flex-none " />
-                  </div>
+    <p className="text-[#6F6F6F] dark:text-white">
+      Speed & accuracy focused
+    </p>
+  </div>
 
-                  <p className=" text-[#6F6F6F] dark:text-white">
-                    Ideal for prelims clearance
-                  </p>
-                </div>
-              </div>
+  <div className="flex flex-row gap-2 items-center">
+    <div className="p-2 bg-[#EBFFE4] rounded-full shrink-0">
+      <FaCheck className="text-[#11C352] size-4" />
+    </div>
+
+    <p className="text-[#6F6F6F] dark:text-white">
+      Ideal for prelims clearance
+    </p>
+  </div>
+</div>
 
               {/* button */}
 
@@ -103,7 +104,7 @@ function Choose() {
             </div>
 
             {/* card 2 */}
-            <div className="w-[45%] max-md:w-[90%] shadow-[0_0_9px_rgba(0,0,0,0.2)] rounded-2xl">
+            <div className="w-[45%] max-md:w-[100%] shadow-[0_0_9px_rgba(0,0,0,0.2)] rounded-2xl">
               {/* heading */}
               <div className="w-full flex items-center px-8 py-4 rounded-t-xl gap-6 max-md:gap-4 bg-[#F3E6FF] dark:bg-[#24192B]">
                 {/* icon */}
@@ -123,47 +124,47 @@ function Choose() {
               </div>
 
               {/* body */}
-              <div className="dark:bg-[#141212] px-8 py-4 flex flex-col gap-2">
-                <div className="flex flex-row gap-2">
-                  <div className="p-2 bg-[#EBFFE4] rounded-full">
-                    <FaCheck className="my-auto text-[#11C352] flex-none" />
-                  </div>
+             <div className="dark:bg-[#141212] px-8 py-4 flex flex-col gap-2">
+  <div className="flex flex-row gap-2 items-center">
+    <div className="p-2 bg-[#EBFFE4] rounded-full shrink-0 flex items-center justify-center">
+      <FaCheck className="text-[#11C352] size-4" />
+    </div>
 
-                  <p className="text-[#6F6F6F] dark:text-white">
-                    Advanced difficulty level
-                  </p>
-                </div>
+    <p className="text-[#6F6F6F] dark:text-white">
+      Advanced difficulty level
+    </p>
+  </div>
 
-                <div className="flex flex-row gap-2">
-                  <div className="p-2 bg-[#EBFFE4] rounded-full">
-                    <FaCheck className="my-auto text-[#11C352] flex-none" />
-                  </div>
+  <div className="flex flex-row gap-2 items-center">
+    <div className="p-2 bg-[#EBFFE4] rounded-full shrink-0 flex items-center justify-center">
+      <FaCheck className="text-[#11C352] size-4" />
+    </div>
 
-                  <p className="text-[#6F6F6F] dark:text-white">
-                    Mains-level paper pattern
-                  </p>
-                </div>
+    <p className="text-[#6F6F6F] dark:text-white">
+      Mains-level paper pattern
+    </p>
+  </div>
 
-                <div className="flex flex-row gap-2">
-                  <div className="p-2 bg-[#EBFFE4] rounded-full">
-                    <FaCheck className="my-auto text-[#11C352] flex-none" />
-                  </div>
+  <div className="flex flex-row gap-2 items-center">
+    <div className="p-2 bg-[#EBFFE4] rounded-full shrink-0 flex items-center justify-center">
+      <FaCheck className="text-[#11C352] size-4" />
+    </div>
 
-                  <p className="text-[#6F6F6F] dark:text-white">
-                    High-scoring question focus
-                  </p>
-                </div>
+    <p className="text-[#6F6F6F] dark:text-white">
+      High-scoring question focus
+    </p>
+  </div>
 
-                <div className="flex flex-row gap-2">
-                  <div className="p-2 bg-[#EBFFE4] rounded-full">
-                    <FaCheck className="my-auto text-[#11C352] flex-none" />
-                  </div>
+  <div className="flex flex-row gap-2 items-center">
+    <div className="p-2 bg-[#EBFFE4] rounded-full shrink-0 flex items-center justify-center">
+      <FaCheck className="text-[#11C352] size-4" />
+    </div>
 
-                  <p className="text-[#6F6F6F] dark:text-white">
-                    Ideal for final selection
-                  </p>
-                </div>
-              </div>
+    <p className="text-[#6F6F6F] dark:text-white">
+      Ideal for final selection
+    </p>
+  </div>
+</div>
 
               {/* button */}
               <div className="w-full px-8 py-4 dark:bg-[#141212] rounded-b-xl">
