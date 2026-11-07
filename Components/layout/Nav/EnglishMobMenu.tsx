@@ -14,10 +14,7 @@ import {
   MdOutlineLightbulb,
 } from "react-icons/md";
 
-import ThemeToggle from "@/utils/theme/ThemeToggle";
-import { IoClose } from "react-icons/io5";
-import { RiMenu2Fill, RiMore2Fill } from "react-icons/ri";
-import { signIn, signOut, useSession } from "next-auth/react";
+
 import {
   LuBookMinus,
   LuBookOpen,

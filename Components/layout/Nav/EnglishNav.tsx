@@ -10,7 +10,7 @@ import { MdOutlineLightbulb } from "react-icons/md";
 
 import ThemeToggle from "@/utils/theme/ThemeToggle";
 import { IoClose, IoHome, IoMoon } from "react-icons/io5";
-import { RiMenu2Fill, RiMore2Fill } from "react-icons/ri";
+import { RiMenu2Fill, RiMenu3Fill, RiMore2Fill } from "react-icons/ri";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { LuClipboardList, LuCrown, LuNewspaper } from "react-icons/lu";
 import Select from "react-select";
@@ -98,7 +98,7 @@ function Nav() {
             {/* button and login */}
 
             <div className=" max-md:flex-row flex my-auto">
-              <div className="flex flex-row justify-around items-center space-x-2 mx-2">
+              <div className="flex flex-row justify-around items-center space-x-2 mr-1">
                 {/* bell button */}
                 <EnglishNoti />
                 <ThemeToggle />
@@ -152,7 +152,7 @@ function Nav() {
               </div>
 
               {/* right menu for small screens   */}
-              <div className="flex flex-row md:hidden">
+              <div className="flex flex-row md:hidden  gap-2">
                 <TbLanguageHiragana className="size-7 dark:text-white my-auto " />
 
                 <div
@@ -160,7 +160,7 @@ function Nav() {
                   onClick={() => setIsOpen(!isOpen)}
                 >
                   {isOpen ? (
-                    <RiMore2Fill className="size-8 dark:text-white " />
+                   <RiMenu3Fill className="size-8 dark:text-white " />
                   ) : (
                     <IoClose className="size-8  dark:text-white " />
                   )}
@@ -176,73 +176,73 @@ function Nav() {
       </nav>
 
       {/* bottom nav for menu screens */}
-      <div className="w-full bg-[image:var(--color-my-gradient)] fixed z-50 bottom-0 md:hidden rounded-t-2xl h-[68px]">
-        <div className="flex items-end justify-around h-full max-w-md mx-auto">
-          {/* Home */}
-          <div className="flex-1 flex justify-center">
-            <Link
-              href="/current-affairs"
-              className="flex flex-col items-center justify-end h-full pb-2"
-            >
-              <IoHome className="size-6 text-[#6C6C6C]" />
-              <p className="text-my-text-color text-sm mt-1">Home</p>
-            </Link>
-          </div>
 
-          {/* Quiz */}
-          <div className="flex-1 flex justify-center">
-            <Link
-              href="/quiz"
-              className="flex flex-col items-center justify-end h-full pb-2"
-            >
-              <MdOutlineLightbulb className="size-6 text-[#6C6C6C]" />
-              <p className="text-my-text-color text-sm mt-1">Quiz</p>
-            </Link>
-          </div>
+<div className="w-full bg-[image:var(--color-my-gradient)] fixed z-50 bottom-0 md:hidden rounded-t-2xl h-[56px]">
+  <div className="flex items-end justify-around h-full max-w-md mx-auto">
 
-          {/* Center Home */}
-          <div className="flex-1 flex justify-center">
-            <Link
-              href="/"
-              className="flex flex-col items-center justify-end h-full pb-2"
-            >
-              {/* Only the circle moves up */}
-              <div className="relative pb-2">
-                <div className="  w-12 h-12 rounded-full bg-[#008B8B] flex items-center justify-center shadow-md">
-                  <GoHome className="size-7 text-white" />
-                </div>
+    {/* Home */}
+    <div className="flex-1 flex justify-center">
+      <Link
+        href="/current-affairs"
+        className="flex flex-col items-center justify-end h-full pb-1"
+      >
+        <IoHome className="size-5 text-[#6C6C6C]" />
+        <p className="text-my-text-color text-xs mt-0.5">Home</p>
+      </Link>
+    </div>
 
-                {/* Spacer keeps the label aligned */}
-               
-              </div>
+    {/* Quiz */}
+    <div className="flex-1 flex justify-center">
+      <Link
+        href="/quiz"
+        className="flex flex-col items-center justify-end h-full pb-1"
+      >
+        <MdOutlineLightbulb className="size-5 text-[#6C6C6C]" />
+        <p className="text-my-text-color text-xs mt-0.5">Quiz</p>
+      </Link>
+    </div>
 
-              <p className="text-my-text-color text-sm mt-1">Home</p>
-            </Link>
-          </div>
-
-          {/* Test */}
-          <div className="flex-1 flex justify-center">
-            <Link
-              href="/test-series"
-              className="flex flex-col items-center justify-end h-full pb-2"
-            >
-              <LuClipboardList className="size-6 text-[#6C6C6C]" />
-              <p className="text-my-text-color text-sm mt-1">Test</p>
-            </Link>
-          </div>
-
-          {/* News */}
-          <div className="flex-1 flex justify-center">
-            <Link
-              href="/current-affairs"
-              className="flex flex-col items-center justify-end h-full pb-2"
-            >
-              <LuNewspaper className="size-6 text-[#6C6C6C]" />
-              <p className="text-my-text-color text-sm mt-1">News</p>
-            </Link>
+    {/* Center Home */}
+    <div className="flex-1 flex justify-center">
+      <Link
+        href="/"
+        className="flex flex-col items-center justify-end h-full pb-1"
+      >
+        <div className="relative pb-1.5">
+          <div className="w-11 h-11 rounded-full bg-[#008B8B] flex items-center justify-center shadow-md ">
+            <GoHome className="size-6 text-white" />
           </div>
         </div>
-      </div>
+
+        <p className="text-my-text-color text-xs mt-0.5">Home</p>
+      </Link>
+    </div>
+
+    {/* Test */}
+    <div className="flex-1 flex justify-center">
+      <Link
+        href="/test-series"
+        className="flex flex-col items-center justify-end h-full pb-1"
+      >
+        <LuClipboardList className="size-5 text-[#6C6C6C]" />
+        <p className="text-my-text-color text-xs mt-0.5">Test</p>
+      </Link>
+    </div>
+
+    {/* News */}
+    <div className="flex-1 flex justify-center">
+      <Link
+        href="/current-affairs"
+        className="flex flex-col items-center justify-end h-full pb-1"
+      >
+        <LuNewspaper className="size-5 text-[#6C6C6C]" />
+        <p className="text-my-text-color text-xs mt-0.5">News</p>
+      </Link>
+    </div>
+
+  </div>
+</div>
+
 
       {/* side menu for small screen  */}
       {isOpen ? <> </> : <EnglishMobMenu setIsOpenMobile={setIsOpen} />}

@@ -1,11 +1,7 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
-import useEmblaCarousel from "embla-carousel-react";
-import { MdKeyboardArrowRight } from "react-icons/md";
-import { PiCircleBold } from "react-icons/pi";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
 import { FaArrowRight } from "react-icons/fa";
 
 type Item = {
@@ -15,30 +11,30 @@ type Item = {
 };
 
 export default function OneLiner() {
-  const [emblaRef, emblaApi] = useEmblaCarousel({
-    slidesToScroll: 1,
-    containScroll: "trimSnaps",
-    align: "start",
-  });
-
-  const { data: session, status } = useSession();
-
   const [items, setItems] = useState<Item[]>([]);
-  const [canNext, setCanNext] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  // fetch data
   useEffect(() => {
     const fetchOneLiner = async () => {
       try {
-        const res = await fetch("/api/en/one-liner/client/?limit=10");
+        setLoading(true);
+        setError(false);
 
-        if (!res.ok) throw new Error("Failed");
+        const res = await fetch(
+          "/api/en/one-liner/client?limit=20&page=1"
+        );
+
+        if (!res.ok) {
+          throw new Error("Failed to fetch one-liners");
+        }
 
         const data = await res.json();
         setItems(data.contents || []);
       } catch (err) {
-        console.error("one liner fetch error", err);
+        console.error("One-liner fetch error:", err);
+        setError(true);
+        setItems([]);
       } finally {
         setLoading(false);
       }
@@ -47,33 +43,17 @@ export default function OneLiner() {
     fetchOneLiner();
   }, []);
 
-  // update arrow button
-  useEffect(() => {
-    if (!emblaApi) return;
-
-    const update = () => {
-      setCanNext(emblaApi.canScrollNext());
-    };
-
-    update();
-    emblaApi.on("select", update);
-    emblaApi.on("reInit", update);
-
-    return () => {
-      emblaApi.off("select", update);
-      emblaApi.off("reInit", update);
-    };
-  }, [emblaApi]);
-
-  const scrollNext = useCallback(() => {
-    emblaApi && emblaApi.scrollNext();
-  }, [emblaApi]);
-
   function formatDate(dateString: string) {
     const date = new Date(dateString);
 
+    if (Number.isNaN(date.getTime())) {
+      return "";
+    }
+
     const day = date.getDate();
-    const month = date.toLocaleString("en-US", { month: "long" });
+    const month = date.toLocaleString("en-US", {
+      month: "long",
+    });
 
     const getOrdinal = (n: number) => {
       if (n > 3 && n < 21) return "th";
@@ -93,89 +73,121 @@ export default function OneLiner() {
     return `${day}${getOrdinal(day)} ${month}`;
   }
 
-  return (
-    <div className="bg-white dark:bg-[#1f1f1f]">
-      <div className="max-w-[1400px]  flex flex-col mx-auto w-[90%] relative md:pb-10  max-md:pb-8  ">
-        {/* heading */}
-        <header className="flex justify-between py-4 max-md:py-1 ">
-          <div className="flex flex-row gap-2">
-            <p className="text-3xl max-md:text-2xl font-bold dark:text-white max-sm:w-[70%]  ">
-              One-Liner Current Affairs
-            </p>
-          </div>
+  const renderCard = (column: number) => {
+    const columnItems = items.slice(
+      column * 10,
+      column * 10 + 10
+    );
 
-          <Link href={"/one-liner"}>
-            <p className=" text-lg max-sm:text-sm  text-[#007076]   underline ">
-              View All
-            </p>
+    return (
+      <div
+        key={column}
+        className="overflow-hidden rounded-xl border border-[#DADADA] bg-[#F8FAFC] dark:border-[#474747] dark:bg-[#2a2a2a]"
+      >
+        <div className="h-[480px] overflow-y-auto overscroll-y-auto px-4 max-sm:px-3">
+          {loading ? (
+            <div className="flex h-full flex-col gap-5 py-5">
+              {Array.from({ length: 4 }).map((_, index) => (
+                <div
+                  key={index}
+                  className="flex animate-pulse gap-4 border-b border-[#DADADA] pb-5 dark:border-[#474747]"
+                >
+                  <div className="h-12 w-12 shrink-0 rounded-md bg-gray-200 dark:bg-[#474747]" />
+
+                  <div className="flex flex-1 flex-col gap-3 pt-2">
+                    <div className="h-4 w-full rounded bg-gray-200 dark:bg-[#474747]" />
+                    <div className="h-4 w-3/4 rounded bg-gray-200 dark:bg-[#474747]" />
+                    <div className="mt-1 h-3 w-1/4 rounded bg-gray-200 dark:bg-[#474747]" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : error ? (
+            <div className="flex h-full items-center justify-center text-center text-sm text-red-500">
+              Unable to load current affairs. Please try again later.
+            </div>
+          ) : columnItems.length === 0 ? (
+            <div className="flex h-full items-center justify-center text-center text-sm text-gray-500 dark:text-gray-400">
+              No current affairs available.
+            </div>
+          ) : (
+            columnItems.map((item, index) => (
+              <article
+                key={item.id}
+                className={`flex items-stretch gap-4 py-5 max-sm:gap-3 ${
+                  index !== columnItems.length - 1
+                    ? "border-b border-[#DADADA] dark:border-[#474747]"
+                    : ""
+                }`}
+              >
+                {/* Number */}
+                <div className="flex w-12 shrink-0 items-center justify-center border-r border-[#DADADA] pr-3 dark:border-[#474747] max-sm:w-9 max-sm:pr-2">
+                  <span className="text-4xl font-bold text-[#007076] max-sm:text-3xl">
+                    {column * 10 + index + 1}
+                  </span>
+                </div>
+
+                {/* Content */}
+                <div className="flex min-w-0 flex-1 flex-col justify-center">
+                  <Link href="/one-liner" className="group">
+                    <p className="break-words text-lg font-semibold leading-7 text-[#171717] transition-colors group-hover:text-[#007076] dark:text-white max-sm:text-base max-sm:leading-6">
+                      {item.content}
+                    </p>
+                  </Link>
+
+                  {/* Date and Arrow */}
+                  <div className="mt-2 flex items-center justify-between gap-3">
+                    <p className="text-sm text-[#858585] dark:text-gray-400">
+                      {formatDate(item.createdAt)}
+                    </p>
+
+                    <Link
+                      href="/one-liner"
+                      aria-label="View all one-liner current affairs"
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#007076] text-white transition-colors hover:bg-[#00585d]"
+                    >
+                      <FaArrowRight size={12} />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))
+          )}
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <section className="bg-white dark:bg-[#1f1f1f]">
+      <div className="relative mx-auto flex w-[90%] max-w-[1400px] flex-col pb-8 md:pb-10">
+        {/* Header */}
+        <header className="flex items-center justify-between py-4 max-md:py-1">
+          <h2 className="text-3xl font-bold dark:text-white max-md:text-2xl max-sm:w-[50%]">
+            One-Liner Current Affairs
+          </h2>
+
+          <Link
+            href="/one-liner"
+            className="shrink-0 text-lg text-[#007076] underline max-sm:text-sm"
+          >
+            View All
           </Link>
         </header>
 
-        {/* carousel */}
-        <div className="overflow-hidden relative mt-6 " ref={emblaRef}>
-          <div className="flex gap-4 ">
-            {loading ? (
-              <p>Loading...</p>
-            ) : (
-              items.map((item, index) => (
-                <div
-                  key={item.id}
-                  className="
-    relative
-    min-w-[40.333%]
-    max-sm:min-w-[85%]
-    pt-4
-    pb-4
-    pl-2
-    pr-2
-    border-2
-    rounded-xl
-    bg-[#F8FAFC]
-    border-[#DADADA]
-    shadow-[0_0_10px_rgba(0,0,0,0.1)]
-    flex
-    flex-row
-    gap-4
-    dark:bg-[#474849]
-    dark:text-white
-    min-w-0
-   
-  "
-                >
-                  {/* Number */}
-                  <div className="shrink-0">
-                    <span className="font-semibold text-3xl text-white bg-[#007076] px-2 py-2 rounded-xl">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                  </div>
+        {/* Two Column Layout */}
+        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          {/* Left Card: Items 1–10 */}
+          {renderCard(0)}
 
-                  {/* Content */}
-                  <div className=" flex-1">
-                    <p className="font-medium md:text-lg line-clamp-2 break-words">
-                      {item.content}
-                    </p>
-
-                    <div className="flex flex-row justify-between lg:w-[90%]  ">
-                      <p className="text-[#6F6F6F] dark:text-white max-md:text-sm mt-2">
-                        {formatDate(item.createdAt)}
-                      </p>
-
-                      <Link
-                        href={`/one-liner`}
-                        className="mt-2 ml-2 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#007076] text-white transition-all duration-200 hover:bg-[#00585d] hover:translate-x-0.5"
-                      >
-                        <FaArrowRight size={11} />
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          {/* Right Card: Items 11–20 */}
+          {loading || error || items.length > 10 ? (
+            <div className="hidden lg:block">
+              {renderCard(1)}
+            </div>
+          ) : null}
         </div>
-
-        {/* right scroll button */}
       </div>
-    </div>
+    </section>
   );
 }

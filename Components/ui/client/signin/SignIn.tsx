@@ -58,21 +58,16 @@ export default function SignIn() {
           <div className="flex flex-row items-center gap-8 py-2">
             <div
               onClick={() => signIn("google", { callbackUrl: "/" })}
-              className="rounded-full p-2 bg-white shadow-2xl dark:bg-black"
+              className="rounded-full p-2 bg-white shadow-[0_0_9px_rgba(0,0,0,0.2)]  dark:bg-black"
             >
               <FcGoogle className="text-[#0E76FD] size-8" />
             </div>
-            {/* 
-            <div className="rounded-full p-2 bg-white shadow-2xl dark:bg-black">
-              <Link href={"/"}>
-                <FaFacebook className="text-[#0E76FD] size-8" />
-              </Link>
-            </div> */}
+            <p className="text-lg text-my-text-color">Log in with Google</p>
           </div>
 
-          <p className="py-2 text-lg text-my-text-color">
-            or use your email for Registration
-          </p>
+          {/* <p className="py-2 text-lg text-my-text-color">
+            or use registered email 
+          </p> */}
 
           <div className="flex flex-col gap-4  pt-4  w-[80%]  ">
             {/* Email */}
@@ -114,10 +109,23 @@ export default function SignIn() {
             >
               <p className="font-bold text-xl text-white"> Log In</p>
             </button>
+
+            <p className="text-my-text-color  text-center">
+              Don't have an account?{" "}
+              <Link href="/signup" className="underline">
+                Create an account
+              </Link>
+            </p>
+
+
+               <p className="text-my-text-color  text-center">
+             Forgot your password? 
+              <Link href="/forgot-password" className="underline">
+               Click here 
+              </Link>
+            </p>
           </div>
         </div>
-
-        
       </div>
     </div>
   );
