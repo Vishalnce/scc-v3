@@ -1,19 +1,37 @@
 "use client";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import { FaFacebook } from "react-icons/fa6";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { MdLockOutline, MdOutlineMail } from "react-icons/md";
 import Image from "next/image";
 import Link from "next/link";
-import { signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { signIn, signOut } from "next-auth/react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function SignIn() {
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const hasHandledExpiredSession = useRef(false);
+
+  useEffect(() => {
+    if (
+      searchParams.get("reason") !== "session_expired" ||
+      hasHandledExpiredSession.current
+    ) {
+      return;
+    }
+
+    hasHandledExpiredSession.current = true;
+    setSessionExpired(true);
+
+    // Clear the old NextAuth cookie from the device that was replaced.
+    void signOut({ redirect: false });
+  }, [searchParams]);
 
   const handleSignIn = async () => {
     const email = emailRef.current?.value || "";
@@ -54,6 +72,15 @@ export default function SignIn() {
           <p className="py-2 font-bold text-3xl font-montserrat dark:text-white max-md:text-center max-md:text-2xl">
             Login to SSC ExamLife
           </p>
+
+          {sessionExpired && (
+            <p
+              role="alert"
+              className="mx-4 rounded-md bg-red-100 px-4 py-3 text-center text-sm text-red-700"
+            >
+              You have been logged out because this account was logged in on another device.
+            </p>
+          )}
 
           <div className="flex flex-row items-center gap-8 py-2">
             <div

@@ -12,6 +12,9 @@ declare module "next-auth" {
       role?: string;
       name?: string | null;
       email?: string | null;
+      isPaid?: boolean;
+      proExpiresAt?: string | null;
+      isSessionActive?: boolean;
     };
     accessToken?: string; // 👈 Add this line
   }
@@ -22,6 +25,9 @@ declare module "next-auth" {
       role?: string;
       name?: string | null;
       email?: string | null;
+      isPaid?: boolean;
+      proExpiresAt?: string | null;
+      isSessionActive?: boolean;
     };
   }
 }
@@ -29,5 +35,10 @@ declare module "next-auth" {
 declare module "next-auth/jwt" {
   interface JWT {
     accessToken?: string;
+    id?: string;
+    role?: string;
+    isPaid?: boolean;
+    proExpiresAt?: string | null;
+    sessionId?: string;
   }
 }

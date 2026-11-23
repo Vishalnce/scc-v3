@@ -2,6 +2,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import db from "@/lib/db";
 import GoogleProvider from "next-auth/providers/google";
 import jwt from "jsonwebtoken";
+import { randomUUID } from "crypto";
 export const NEXT_AUTH = {
   providers: [
     CredentialsProvider({
@@ -43,20 +44,96 @@ export const NEXT_AUTH = {
   ],
   secret: process.env.NEXTAUTH_SECRET,
   callbacks: {
-    jwt: ({ token, user }: any) => {
-      if (user) {
-        // first time login
-        token.id = user.id;
-        token.role = user.role || "USER";
+    async jwt({ token, user }: any) {
+      // Use the signed NextAuth email claim to find the local database user.
+      // This preserves both credential login and Google login, whose provider ID
+      // can be different from the UUID stored in the User table.
+      const email = user?.email || token.email;
+      const fallbackUserId = user?.id || token.id;
+
+      const dbUser = email
+        ? await db.user.findUnique({
+            where: { email },
+            select: {
+              id: true,
+              role: true,
+            },
+          })
+        : fallbackUserId
+          ? await db.user.findUnique({
+              where: { id: fallbackUserId },
+              select: {
+                id: true,
+                role: true,
+              },
+            })
+          : null;
+
+      if (!dbUser) {
+        // Do not preserve a paid claim if the local account no longer exists.
+        token.isPaid = false;
+        token.proExpiresAt = null;
+        return token;
       }
+
+      // ===== SINGLE-DEVICE LOGIN: CREATE / REPLACE ACTIVE SESSION =====
+      // This runs only when the user has just logged in.
+      // A new login replaces the old device's session ID in the database.
+      if (user) {
+        const sessionId = randomUUID();
+
+        await db.user.update({
+          where: { id: dbUser.id },
+          data: { sessionId },
+        });
+
+        token.sessionId = sessionId;
+      }
+      // ===== END SINGLE-DEVICE LOGIN SECTION =====
+
+      // Subscription is the source of truth for paid access, not the User table.
+      const activeSubscription = await db.subscription.findFirst({
+        where: {
+          userId: dbUser.id,
+          active: true,
+          startsAt: { lte: new Date() },
+          endsAt: { gt: new Date() },
+        },
+        orderBy: { endsAt: "desc" },
+        select: { endsAt: true },
+      });
+
+      token.id = dbUser.id;
+      token.role = dbUser.role;
+      token.isPaid = Boolean(activeSubscription);
+      token.proExpiresAt = activeSubscription?.endsAt.toISOString() ?? null;
 
       return token;
     },
-    session: ({ session, token }: any) => {
-      // expose userId and role in session
+    session: async ({ session, token }: any) => {
+      // Expose database-derived identity, role and subscription status to the UI.
       if (session && session.user) {
         session.user.id = token.id;
         session.user.role = token.role || "USER";
+        session.user.isPaid = Boolean(token.isPaid);
+        session.user.proExpiresAt = token.proExpiresAt || null;
+
+        // ===== SINGLE-DEVICE LOGIN: CHECK WHETHER THIS DEVICE IS ACTIVE =====
+        let isSessionActive = false;
+
+        // Check the database only when this JWT has both required IDs.
+        if (token.id && token.sessionId) {
+          const user = await db.user.findUnique({
+            where: { id: token.id },
+            select: { sessionId: true },
+          });
+
+          // This device is active when both session IDs are the same.
+          isSessionActive = user?.sessionId === token.sessionId;
+        }
+
+        session.user.isSessionActive = isSessionActive;
+        // ===== END SINGLE-DEVICE LOGIN CHECK =====
       }
 
       if (!process.env.NEXTAUTH_SECRET) {
@@ -64,9 +141,14 @@ export const NEXT_AUTH = {
       }
 
       session.accessToken = jwt.sign(
-        { id: token.id, role: token.role },
-        process.env.NEXTAUTH_SECRET,
-        { expiresIn: "15m" } // short-lived, secure
+        {
+          id: token.id,
+          role: token.role,
+          isPaid: Boolean(token.isPaid),
+          proExpiresAt: token.proExpiresAt || null,
+          sessionId: token.sessionId,
+        },
+        process.env.NEXTAUTH_SECRET
       );
 
       return session;

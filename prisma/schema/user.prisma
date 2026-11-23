@@ -5,6 +5,12 @@ model User {
   role     Role    @default(USER)
   first    String
   last     String
+
+  sessionId String? 
+
+   paymentOrders PaymentOrder[]
+  payments      Payment[]
+  subscriptions Subscription[]
 }
 
 enum Role {

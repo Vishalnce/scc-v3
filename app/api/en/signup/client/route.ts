@@ -3,54 +3,56 @@ import { isAllowedEmail } from "@/lib/email";
 import { getRedis } from "@/lib/redis";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET(req: NextRequest) {
-  try {
-    const email =
-      req.nextUrl.searchParams.get("email")?.trim().toLowerCase() || "";
 
-    if (!isAllowedEmail(email)) {
-      return NextResponse.json({ verified: false });
-    }
-
-    const redis = await getRedis();
-    const verified = await redis.get(`otp:verified:${email}`);
-
-    return NextResponse.json({ verified: verified === "true" });
-  } catch (error) {
-    console.error("Email verification status error:", error);
-    return NextResponse.json({ verified: false }, { status: 500 });
-  }
-}
 
 export async function POST(req: NextRequest) {
   try {
-    const { otp: _otp, confirmPassword, ...body } = await req.json();
+    const body = (await req.json()) as {
+      first?: unknown;
+      last?: unknown;
+      email?: unknown;
+      password?: unknown;
+      confirmPassword?: unknown;
+    };
+    const first = typeof body.first === "string" ? body.first.trim() : "";
+    const last = typeof body.last === "string" ? body.last.trim() : "";
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    const confirmPassword =
+      typeof body.confirmPassword === "string" ? body.confirmPassword : "";
 
-    if (!isAllowedEmail(body.email || "")) {
+    if (!isAllowedEmail(email)) {
       return NextResponse.json(
         { error: "Use a supported email provider" },
         { status: 400 },
       );
     }
 
-    if (body.password !== confirmPassword) {
+    if (!first || !last || !password || !confirmPassword) {
+      return NextResponse.json(
+        { error: "First name, last name, password, and confirmation are required" },
+        { status: 400 },
+      );
+    }
+
+    if (password !== confirmPassword) {
       return NextResponse.json(
         { error: "Passwords do not match" },
         { status: 400 },
       );
     }
 
-    const email = body.email.trim().toLowerCase();
     const redis = await getRedis();
     const verified = await redis.get(`otp:verified:${email}`);
-    if (verified !== "true")
+    if (verified !== "true") {
       return NextResponse.json(
         { error: "Verify your email before signing up" },
         { status: 400 },
       );
+    }
 
     const existingUser = await db.user.findUnique({
-      where: { email: body.email },
+      where: { email },
     });
 
     if (existingUser) {
@@ -61,7 +63,9 @@ export async function POST(req: NextRequest) {
     }
 
     await db.user.create({
-      data: { ...body, email },
+      // Never spread request data here. This prevents clients from setting
+      // fields such as role that are not part of the signup form.
+      data: { first, last, email, password },
     });
 
     await redis.del(`otp:verified:${email}`);

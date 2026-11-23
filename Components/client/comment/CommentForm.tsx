@@ -1,5 +1,5 @@
 "use client";
-import SignUpForm from "@/Components/ui/client/signup/SignUpForm";
+import SignUpForm from "@/Components/ui/client/signup/EmailSendForCreate";
 import SignInModal from "@/Components/ui/client/signin/SignInModal";
 import { useSession } from "next-auth/react";
 import React, { useRef, useState } from "react";

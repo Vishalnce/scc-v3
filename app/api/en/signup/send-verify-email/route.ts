@@ -13,6 +13,8 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
+
+/// this handler for sending email verification link to the user email address
 export async function POST(req: NextRequest) {
   try {
     const { email } = (await req.json()) as { email?: unknown };
@@ -88,7 +90,7 @@ export async function POST(req: NextRequest) {
       process.env.SITE_URL ||
       process.env.NEXT_PUBLIC_SITE_URL ||
       "https://www.sscexamli.info";
-    const verifyUrl = `${siteUrl}/api/webhook/verify-email?token=${encodeURIComponent(token)}`;
+    const verifyUrl = `${siteUrl}/signup/create-account/?token=${encodeURIComponent(token)}`;
     const emailResponse = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
