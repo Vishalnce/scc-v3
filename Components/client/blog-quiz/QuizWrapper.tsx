@@ -31,7 +31,7 @@ export default function QuizSection({
   async function fetchQuizPost(postId: number) {
     try {
       const res = await fetch(
-        `/api/en/post-quiz/client?postId=${postId}`,
+        `/api/en/current-affairs-quiz/client?postId=${postId}`,
         { cache: "no-store" }
       );
 

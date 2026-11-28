@@ -1,51 +1,56 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import PostForm from "./PostForm";
-import QuestionWarpper from "./PostQuestionWarpper";
+import { useEffect, useState } from 'react'
+import React from 'react'
+import PostForm from './PostForm'
+import QuestionWarpper from './PostQuestionWarpper';
 
 type PostType = {
-  id: string;
   title: string;
+  slug: string;
   topic: string;
-  timeLimit: number;
+  image: string;
+  alt: string;
+  summary: string;
   keywords: string;
   description: string;
-  currentAffairsQuizzes?: {
-    id: string;
-    postId: string;
-    questionText: string;
-    options: unknown;
-    solutionText: string;
-    correctOption: number;
-    marksPositive: number;
-    marksNegative: number;
-    level: string;
-  }[];
+  editorHtml: string;
+  timeLimit:number;
+  timeToRead : number;
+  toc: string;
 };
+
 
 function ParentComponent({
   post,
-  editPostId,
+ editPostId
 }: {
-  post?: PostType | null;
-  editPostId?: string | null;
+  post?: PostType;
+ editPostId?: number | null;
 }) {
-  const [postId, setPostId] = useState<string | null>(null);
+
+  const [postId, setPostId] = useState<number | null>(null);
 
   useEffect(() => {
-    if (postId !== null) {
-      console.log("Parent got new postId:", postId);
-    }
-  }, [postId]);
+  if (postId !== null) {
+    console.log("Parent got new postId:", postId);
+  }
+}, [postId]);
+
 
   return (
-    <>
-      <PostForm post={post} setPostId={setPostId} />
 
-      <QuestionWarpper id={postId ?? editPostId ?? null} />
-    </>
-  );
+
+  <>
+  <PostForm  post={post} setPostId={setPostId} />
+
+  
+
+  <QuestionWarpper id={postId ?? editPostId ?? null} />
+
+  </>
+  )
 }
 
-export default ParentComponent;
+// editId ? Number(editId) : postId
+
+export default ParentComponent

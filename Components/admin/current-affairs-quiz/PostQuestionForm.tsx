@@ -31,6 +31,7 @@ type QuestionFormData = {
 type FormDataType = {};
 
 function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const {
     register: registerQ,
     handleSubmit: handleSubmitQ,
@@ -56,11 +57,12 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
   });
 
   async function onSubmitQuestion(data: any) {
-    
     if (id === null) {
-      console.error("Quiz ID is missing");
+      setSubmitError("Save the current-affairs post first, then add its questions.");
       return;
     }
+
+    setSubmitError(null);
 
     const fullData = {
       ...data,
@@ -68,7 +70,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     };
 
     try {
-      const res = await fetch("/api/en/post-quiz/admin", {
+      const res = await fetch("/api/en/current-affairs-quiz/admin", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -77,7 +79,8 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
       });
 
       if (!res.ok) {
-        throw new Error(`Failed to submit question: ${res.statusText}`);
+        const error = await res.json().catch(() => null);
+        throw new Error(error?.error || `Failed to submit question: ${res.statusText}`);
       }
 
       const result = await res.json();
@@ -107,7 +110,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
       setQuesId(null);
     } catch (error) {
       console.error("Error submitting question:", error);
-      // Optionally show error notification to user
+      setSubmitError(error instanceof Error ? error.message : "Unable to save the question.");
     }
   }
 
@@ -118,7 +121,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
       return;
     }
 
-    fetch(`/api/en/post-quiz/admin?quesId=${quesId}`)
+    fetch(`/api/en/current-affairs-quiz/admin?quesId=${quesId}`)
       .then((res) => res.json())
       .then((data) => {
         // Update RHF form values
@@ -181,7 +184,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     };
 
     try {
-      const res = await fetch("/api/en/post-quiz/admin", {
+      const res = await fetch("/api/en/current-affairs-quiz/admin", {
         method: "PATCH", // or PATCH depending on your API design
         headers: {
           "Content-Type": "application/json",
@@ -225,7 +228,11 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
 
   return (
     <>
-    <p className="text-xl text-center text-red-500 mt-4"> Before adding Question save the Quiz*</p>
+    {!id && (
+      <p className="text-xl text-center text-red-500 mt-4">
+        Save the current-affairs post before adding questions.
+      </p>
+    )}
      <form
   onSubmit={handleSubmitQ(onSubmitQuestion)}
   className="p-6 space-y-6 rounded-md max-w-[95%] mx-auto bg-white shadow-sm mt-4 border border-gray-300 "
@@ -238,7 +245,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     </label>
     <textarea
       id="questionText"
-      {...registerQ("questionText")}
+      {...registerQ("questionText", { required: "Question text is required" })}
       placeholder="Question text"
       className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition"
       rows={4}
@@ -252,7 +259,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
       </label>
       <input
         id={`option-${idx}`}
-        {...registerQ(`options.${idx}.text`)}
+        {...registerQ(`options.${idx}.text`, { required: "All four options are required" })}
         placeholder={`Option ${idx + 1} text`}
         className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition"
         type="text"
@@ -267,7 +274,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     <input
       id="correctOption"
       type="number"
-      {...registerQ("correctOption", { valueAsNumber: true })}
+      {...registerQ("correctOption", { valueAsNumber: true, required: true, min: 1, max: 4 })}
       placeholder="Correct option number"
       className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition"
     />
@@ -293,7 +300,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     <input
       id="marksPositive"
       type="number"
-      {...registerQ("marksPositive", { valueAsNumber: true })}
+      {...registerQ("marksPositive", { valueAsNumber: true, required: true })}
       placeholder="Marks Positive"
       className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition"
     />
@@ -306,7 +313,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     <input
       id="marksNegative"
       type="number"
-      {...registerQ("marksNegative", { valueAsNumber: true })}
+      {...registerQ("marksNegative", { valueAsNumber: true, required: true })}
       placeholder="Marks Negative"
       className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition"
     />
@@ -318,7 +325,7 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     </label>
     <select
       id="level"
-      {...registerQ("level")}
+      {...registerQ("level", { required: true })}
       className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition"
       defaultValue=""
     >
@@ -332,8 +339,10 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
   </div>
 
   <div className="flex space-x-4">
+    {submitError && <p className="text-red-600" role="alert">{submitError}</p>}
     <button
       type="submit"
+      disabled={id === null}
       className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition flex-1"
     >
       Add Question

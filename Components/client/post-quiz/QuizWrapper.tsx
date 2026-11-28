@@ -25,28 +25,42 @@ export default function QuizSection({
   const [timeTaken, setTimeTaken] = useState<number>(0);
 
   const [questions, setQuestion] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   const totalQuestion = questions.length;
 
   async function fetchQuizPost(postId: number) {
     try {
+      setLoading(true);
       const res = await fetch(
-        `/api/en/post-quiz/client?postId=${postId}`,
+        `/api/en/current-affairs-quiz/client?postId=${postId}`,
         { cache: "no-store" }
       );
 
       if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
 
       const data = await res.json();
-      setQuestion(data);
+      setQuestion(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error("The error in quiz part is", error);
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
     fetchQuizPost(postId);
   }, [postId]);
+
+  if (loading) {
+    return (
+      <div className="min-h-[520px] w-full rounded-2xl bg-gray-100 dark:bg-[#343435] p-6 flex flex-col items-center justify-center text-center">
+        <div className="h-10 w-10 rounded-full border-4 border-[#047077]/20 border-t-[#047077] animate-spin" />
+        <p className="mt-5 text-xl font-bold text-[#047077]">Loading quiz...</p>
+        <p className="mt-2 text-sm text-gray-500 dark:text-gray-300">Hang tight, your questions are on the way.</p>
+      </div>
+    );
+  }
 
   if (questions.length === 0) return null;
 

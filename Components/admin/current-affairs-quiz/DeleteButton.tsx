@@ -14,37 +14,29 @@ export default function DeleteButton({
 }) {
   const router = useRouter();
 
-
 async function handleOnDelete() {
   try {
-    if (!confirm("Are you sure you want to delete this question?")) {
-      return;
-    }
+    console.log("Deleting post with quesId:", quesId);
+
 
     const res = await fetch(
-      `/api/en/current-affairs-quiz-question/admin?quesId=${encodeURIComponent(quesId)}`,
+      `/api/en/current-affairs-quiz/admin?quesId=${quesId}`,
       {
         method: "DELETE",
       }
     );
 
-    const result = await res.json();
-
     if (!res.ok) {
-      throw new Error(result.error || "Failed to delete question");
+      throw new Error("Failed to delete post");
     }
 
     onDeleted();
+
   } catch (error) {
     console.error("Delete failed:", error);
-    alert(
-      error instanceof Error
-        ? error.message
-        : "Something went wrong while deleting."
-    );
+    alert("Something went wrong while deleting.");
   }
 }
-
   return (
     <MdDelete
       onClick={handleOnDelete}

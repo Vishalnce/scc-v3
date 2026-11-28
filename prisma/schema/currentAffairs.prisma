@@ -10,47 +10,21 @@ model CurrentAffairs {
   description String
   editorHtml  String
   toc         String
-  timeToRead  Float
-  timeLimit   Float      @default(15)
+  timeToRead  Int
+  timeLimit   Int     
   createdAt   DateTime   @default(now())
   comments    Comment[]
-  quizposts   PostQuiz[]
-}
-
-model PostQuiz {
-  id            String         @id @default(uuid())
-  postId        Int
-  questionText  String?
-  options       Json
-  solutionText  String?
-  correctOption Int
-  marksPositive Float
-  marksNegative Float
-  level         String
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  post          CurrentAffairs @relation(fields: [postId], references: [id], onDelete: Cascade)
+  currentAffairsQuizzes   CurrentAffairsQuiz[]
 }
 
 
 
-//  for current affairs quiz 
 
-model CurrentAffairsQuizPost {
-  id                    String                @id @default(uuid())
-  title                 String                @unique
-  topic                 String
-  timeLimit             Float
-  createdAt             DateTime              @default(now())
-  keywords              String
-  description           String
-
-  currentAffairsQuizzes CurrentAffairsQuiz[]
-}
+// this is for current affairs quiz questions, which will be linked to the current affairs post
 
 model CurrentAffairsQuiz {
   id            String                @id @default(uuid())
-  postId        String
+  currentAffairsId Int
   questionText  String
   options       Json
   solutionText  String
@@ -61,5 +35,5 @@ model CurrentAffairsQuiz {
   createdAt     DateTime              @default(now())
   updatedAt     DateTime              @updatedAt
 
-  quizPost           CurrentAffairsQuizPost @relation( fields: [postId],references: [id],onDelete: Cascade)
+  currentAffairs CurrentAffairs @relation(fields: [currentAffairsId], references: [id], onDelete: Cascade)
 }

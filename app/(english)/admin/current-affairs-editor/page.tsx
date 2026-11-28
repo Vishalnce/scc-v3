@@ -1,5 +1,5 @@
-import ParentComponent from "@/Components/admin/post-quiz/ParentComponent";
-import PostForm from "@/Components/admin/post-quiz/PostForm";
+import ParentComponent from "@/Components/admin/current-affairs-quiz/ParentComponent";
+import PostForm from "@/Components/admin/current-affairs-quiz/PostForm";
 import db from "@/lib/db";
 import { notFound } from "next/navigation";
 // this is cuuurent page for editor
@@ -16,14 +16,10 @@ export default async function AdminEditorPage({
       where: { slug: params },
     });
 
-
-
     if (!post) return notFound();
   }
   editPostId = post?.id || null;
   // trhis is editor for post
-
-
 
   return <ParentComponent post={post} editPostId={editPostId} />;
 }

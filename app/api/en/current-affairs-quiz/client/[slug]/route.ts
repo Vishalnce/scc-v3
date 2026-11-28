@@ -9,11 +9,9 @@ export async function GET(
   try {
     const { id } = await params;
 
-    const post = await db.currentAffairsQuizPost.findUnique({
+    const post = await db.currentAffairsQuiz.findUnique({
       where: { id },
-      include: {
-        currentAffairsQuizzes: true,
-      },
+   
     });
 
     if (!post) {

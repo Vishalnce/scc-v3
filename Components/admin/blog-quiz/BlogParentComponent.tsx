@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState } from 'react'
-import React from 'react'
-import ParentComponent from '../post-quiz/ParentComponent';
+import { useEffect, useState } from "react";
+import React from "react";
+import ParentComponent from "../current-affairs-quiz/ParentComponent";
 
-import PostFormBlog from './PostFormBlog';
-import BlogQuizWrapper from './BlogQuizWrapper';
+import PostFormBlog from "./PostFormBlog";
+import BlogQuizWrapper from "./BlogQuizWrapper";
 
 type PostType = {
   title: string;
@@ -22,35 +22,30 @@ type PostType = {
 
 function BlogParentComponent({
   post,
- editPostId
+  editPostId,
 }: {
   post?: PostType;
- editPostId?: number | null;
+  editPostId?: number | null;
 }) {
-
   const [postId, setPostId] = useState<number | null>(null);
 
   useEffect(() => {
-  if (postId !== null) {
-    console.log("Parent got new postId:", postId);
-  }
-}, [postId]);
+    if (postId !== null) {
+      console.log("Parent got new postId:", postId);
+    }
+  }, [postId]);
 
   return (
+    <>
+      <PostFormBlog post={post} setPostId={setPostId} />
 
+      <BlogQuizWrapper id={postId ?? editPostId ?? null} />
 
-  <>
-
-  <PostFormBlog  post={post} setPostId={setPostId}/>
-  
-  <BlogQuizWrapper id={postId ?? editPostId ?? null} /> 
-
-  {/* <PostForm  post={post} setPostId={setPostId} />
+      {/* <PostForm  post={post} setPostId={setPostId} />
 
   <QuestionWarpper id={postId ?? editPostId ?? null} /> */}
-
-  </>
-  )
+    </>
+  );
 }
 
 // editId ? Number(editId) : postId

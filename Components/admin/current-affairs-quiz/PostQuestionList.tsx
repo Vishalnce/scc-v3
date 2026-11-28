@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import DeleteButton from "./DeleteButton";
 
 type QuestionWrapperProps = {
-  id: string | null;
+  id: number | null;
   setQuesId: (id: string | null) => void;
 };
 
@@ -44,13 +44,13 @@ const QuestionList = ({ id, setQuesId }: QuestionWrapperProps) => {
     setLoading(true);
     setError(null);
 
-    fetch(`/api/en/current-affairs-quiz-question/admin?postId=${id}`)
+    fetch(`/api/en/current-affairs-quiz/admin?postId=${id}`)
       .then((res) => {
         if (!res.ok) throw new Error("Failed to fetch questions");
         return res.json();
       })
-      .then((data: QuestionType[]) => {
-        setQuestions(data);
+      .then((data: unknown) => {
+        setQuestions(Array.isArray(data) ? (data as QuestionType[]) : []);
       })
       .catch((err: Error) => {
         setError(err.message);

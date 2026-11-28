@@ -3,43 +3,48 @@ import { NextRequest, NextResponse } from "next/server";
 import db from "@/lib/db";
 import { requireAdmin } from "@/lib/adminCheck";
 
-// GET: Fetch all quiz posts or one post by ID
+// GET: Fetch questions for a current-affairs post or one question by ID.
 export async function GET(req: NextRequest) {
   try {
     const session = await requireAdmin();
     if (session instanceof NextResponse) return session;
 
     const url = new URL(req.url);
-    const id = url.searchParams.get("id");
+    const quesId = url.searchParams.get("quesId");
+    const postId = url.searchParams.get("postId");
 
-    if (id) {
-      const post = await db.currentAffairsQuizPost.findUnique({
-        where: { id },
-        include: {
-          currentAffairsQuizzes: true,
-        },
+    if (quesId) {
+      const question = await db.currentAffairsQuiz.findUnique({
+        where: { id: quesId },
       });
 
-      if (!post) {
+      if (!question) {
         return NextResponse.json(
-          { error: "Quiz post not found" },
+          { error: "Question not found" },
           { status: 404 }
         );
       }
 
-      return NextResponse.json({ success: true, post });
+      return NextResponse.json(question);
     }
 
-    const posts = await db.currentAffairsQuizPost.findMany({
+    const currentAffairsId = Number(postId);
+
+    if (!Number.isInteger(currentAffairsId) || currentAffairsId <= 0) {
+      return NextResponse.json(
+        { error: "postId is required" },
+        { status: 400 }
+      );
+    }
+
+    const questions = await db.currentAffairsQuiz.findMany({
+      where: { currentAffairsId },
       orderBy: { createdAt: "desc" },
-      include: {
-        currentAffairsQuizzes: true,
-      },
     });
 
-    return NextResponse.json({ success: true, posts });
+    return NextResponse.json(questions);
   } catch (error) {
-    console.error("GET quiz posts error:", error);
+    console.error("GET current-affairs quiz error:", error);
 
     return NextResponse.json(
       { error: "Internal Server Error" },
@@ -48,28 +53,30 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// PATCH: Update a quiz post by ID
+// PATCH: Update a current-affairs quiz question by ID
 export async function PATCH(req: NextRequest) {
   try {
     const session = await requireAdmin();
     if (session instanceof NextResponse) return session;
 
     const body = await req.json();
-    const { id, ...data } = body;
+    const { quesId, postId, ...data } = body;
 
-    if (!id) {
+    if (!quesId) {
       return NextResponse.json(
-        { error: "Missing quiz post ID" },
+        { error: "Missing question ID" },
         { status: 400 }
       );
     }
 
     const allowedFields = [
-      "title",
-      "topic",
-      "timeLimit",
-      "keywords",
-      "description",
+      "questionText",
+      "options",
+      "solutionText",
+      "correctOption",
+      "marksPositive",
+      "marksNegative",
+      "level",
     ] as const;
 
     const updateData: Record<string, unknown> = {};
@@ -80,14 +87,17 @@ export async function PATCH(req: NextRequest) {
       }
     }
 
-    const updated = await db.currentAffairsQuizPost.update({
-      where: { id },
-      data: updateData,
+    const updated = await db.currentAffairsQuiz.update({
+      where: { id: quesId },
+      data: {
+        ...updateData,
+        ...(postId ? { currentAffairsId: Number(postId) } : {}),
+      },
     });
 
-    return NextResponse.json({ success: true, post: updated });
+    return NextResponse.json({ success: true, question: updated });
   } catch (error) {
-    console.error("PATCH quiz post error:", error);
+    console.error("PATCH current-affairs quiz error:", error);
 
     return NextResponse.json(
       { error: "Update failed" },
@@ -105,131 +115,105 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
 
     const {
-      title,
-      topic,
-      timeLimit,
-      keywords,
-      description,
-      quizzes,
+      postId,
+      currentAffairsId,
+      questionText,
+      options,
+      solutionText,
+      correctOption,
+      marksPositive,
+      marksNegative,
+      level,
     } = body;
 
-    if (!title || !topic || !keywords || !description) {
+    const affairId = Number(currentAffairsId ?? postId);
+
+    if (
+      !Number.isInteger(affairId) ||
+      !questionText ||
+      !Array.isArray(options) ||
+      !solutionText ||
+      !Number.isInteger(correctOption) ||
+      typeof marksPositive !== "number" ||
+      typeof marksNegative !== "number" ||
+      !level
+    ) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
       );
     }
 
-    const result = await db.$transaction(async (tx) => {
-      const post = await tx.currentAffairsQuizPost.create({
-        data: {
-          title,
-          topic,
-          timeLimit: timeLimit ?? 15,
-          keywords,
-          description,
-          ...(Array.isArray(quizzes) && quizzes.length > 0
-            ? {
-                currentAffairsQuizzes: {
-                  create: quizzes.map((quiz) => ({
-                    questionText: quiz.questionText,
-                    options: quiz.options,
-                    solutionText: quiz.solutionText,
-                    correctOption: quiz.correctOption,
-                    marksPositive: quiz.marksPositive,
-                    marksNegative: quiz.marksNegative,
-                    level: quiz.level,
-                  })),
-                },
-              }
-            : {}),
-        },
-        include: {
-          currentAffairsQuizzes: true,
-        },
-      });
-await tx.notification.create({
-  data: {
-    title: `New Current Affairs Quiz: ${title}`,
-    path: `/current-affairs-quiz/${post.id}`,
-    type: "CURRENT_AFFAIR",
-  },
-});
-
-      return post;
+    const question = await db.currentAffairsQuiz.create({
+      data: {
+        currentAffairsId: affairId,
+        questionText,
+        options,
+        solutionText,
+        correctOption,
+        marksPositive,
+        marksNegative,
+        level,
+      },
     });
 
     return NextResponse.json(
-      { success: true, post: result },
+      { success: true, question },
       { status: 201 }
     );
   } catch (error: any) {
-    console.error("POST quiz post error:", error);
-
-    if (error?.code === "P2002") {
-      return NextResponse.json(
-        { error: "A quiz post with this title already exists" },
-        { status: 409 }
-      );
-    }
+    console.error("POST current-affairs quiz error:", error);
 
     return NextResponse.json(
-      { error: "Failed to create quiz post" },
+      { error: "Failed to create quiz question" },
       { status: 500 }
     );
   }
 }
 
-// DELETE: Delete a quiz post by ID
+// DELETE: Delete a current-affairs quiz question by ID
 export async function DELETE(req: NextRequest) {
   try {
     const session = await requireAdmin();
     if (session instanceof NextResponse) return session;
 
     const url = new URL(req.url);
-    const id = url.searchParams.get("id");
+    const quesId = url.searchParams.get("quesId");
 
-    if (!id) {
+    if (!quesId) {
       return NextResponse.json(
-        { error: "Missing quiz post ID" },
+        { error: "Missing question ID" },
         { status: 400 }
       );
     }
 
     const result = await db.$transaction(async (tx) => {
-      const post = await tx.currentAffairsQuizPost.findUnique({
-        where: { id },
+      const question = await tx.currentAffairsQuiz.findUnique({
+        where: { id: quesId },
       });
 
-      if (!post) {
+      if (!question) {
         return null;
       }
 
-      await tx.notification.deleteMany({
-        where: {
-          entityId: Number(post.id),
-          type: "CURRENT_AFFAIR",
-        },
-      });
-
-      return tx.currentAffairsQuizPost.delete({
-        where: { id },
+      return tx.currentAffairsQuiz.delete({
+        where: { id: quesId },
       });
     });
 
     if (!result) {
       return NextResponse.json(
-        { error: "Quiz post not found" },
+        { error: "Question not found" },
         { status: 404 }
       );
     }
 
-    return NextResponse.json({ success: true, post: result });
+    return NextResponse.json({ success: true, question: result });
   } catch (error) {
-    console.error("DELETE quiz post error:", error);
+    console.error("DELETE current-affairs quiz error:", error);
 
     return NextResponse.json(
-      { error: "Failed to delete quiz post" },
+      { error: "Failed to delete quiz question" },
       { status: 500 }
     );
   }

@@ -1,11 +1,11 @@
 "use client"
 import React, { useState } from 'react'
-import QuestionForm from './QuestionForm'
-import QuestionList from './QuestionList'
+import QuestionForm from './PostQuestionForm'
+import QuestionList from './PostQuestionList'
 
 
 type QuestionWrapperProps = {
-  id: string | null;
+  id: number | null;
 };
 
 function QuestionWarpper( {id}:QuestionWrapperProps ) {

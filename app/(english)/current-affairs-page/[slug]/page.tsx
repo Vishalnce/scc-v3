@@ -1,10 +1,10 @@
 import NextPrev from "@/Components/ui/client/nextPrevButton/NextPrev";
 import Image from "next/image";
 import React from "react";
-import QuizWrapper from "@/Components/client/post-quiz/QuizWrapper";
 import CommentWrapper from "@/Components/client/comment/CommentWrapper";
 import SideBar from "@/Components/ui/client/sidebar/SideBar";
 import parse from "html-react-parser";
+import CurrentAffairsTabs from "@/Components/client/current-affairs/CurrentAffairsTabs";
 // Type for the related quiz items
 type QuizPostItem = {
   id: number;
@@ -37,9 +37,12 @@ type FetchResponse = {
 // only fetch by slug
 async function fetchPost(slug: string) {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/en/current-affairs-page/client/${slug}`, {
-      cache: "no-store",
-    });
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_SITE_URL}/api/en/current-affairs-page/client/${slug}`,
+      {
+        cache: "no-store",
+      },
+    );
 
     if (!res.ok) return null;
 
@@ -53,9 +56,12 @@ async function fetchPost(slug: string) {
 // fetch all current affaris by number return posts and current page number
 async function fetchCurrentAffairs(): Promise<FetchResponse> {
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/en/current-affairs/client/?limit=5`, {
-      cache: "no-store",
-    });
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_SITE_URL}/api/en/current-affairs/client/?limit=5`,
+      {
+        cache: "no-store",
+      },
+    );
 
     if (!res.ok) {
       return { posts: [], page: 1 }; // fallback
@@ -81,9 +87,12 @@ export async function generateMetadata({
 }) {
   const { slug } = await params;
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/en/current-affairs-page/client/${slug}`, {
-    cache: "no-store",
-  });
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_SITE_URL}/api/en/current-affairs-page/client/${slug}`,
+    {
+      cache: "no-store",
+    },
+  );
 
   if (!res.ok) {
     return {
@@ -211,8 +220,6 @@ export default async function CurrentAffairsPage({
       {/* header */}
       <header className="bg-[image:var(--color-my-gradient)] ">
         <div className="flex flex-col justify-center items-center  min-h-[150px] mx-auto max-w-[1400px] max-sm:w-[90%] text-center">
-       
-
           <h1 className="text-3xl font-bold max-sm:text-2xl">
             <p className="text-center dark:text-white py-2"> {post?.title} </p>
           </h1>
@@ -275,10 +282,9 @@ export default async function CurrentAffairsPage({
 
           {/* right box  */}
           <div className="w-[70%]  max-md:w-[100%] max-md:mx-auto   ">
-            {/* <div className="h-[100vh]">
 
 
-            </div> */}
+      
             {post && (
               <div className="w-full  flex justify-center items-center">
                 <Image
@@ -291,23 +297,22 @@ export default async function CurrentAffairsPage({
               </div>
             )}
 
-            <div className="sm:px-2 pt-6 text-my-text-color max-sm:text-xl  max-sm:w-[100%] mt-8 rounded-2xl dark:bg-[#313131] border-white relative border-2 px-2">
-              <div
-                dangerouslySetInnerHTML={{ __html: post?.editorHtml || "" }}
+
+
+
+            {post?.id && (
+              <CurrentAffairsTabs
+                html={post.editorHtml}
+                postId={post.id}
+                timeLimit={post.timeLimit}
+                topic={post.topic}
               />
-            </div>
+            )}
           </div>
         </div>
       </div>
 
       {/* want toadd a componeten that handle quiz from post it is can be fetcher */}
-      {post?.id && (
-        <QuizWrapper
-          postId={post.id}
-          timeLimit={post.timeLimit}
-          topic={post.topic}
-        />
-      )}
 
       <NextPrev
         nextPost={nextPost}

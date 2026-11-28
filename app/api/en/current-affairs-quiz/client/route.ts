@@ -1,85 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
+
 import db from "@/lib/db";
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
+    const postId = Number(new URL(req.url).searchParams.get("postId"));
 
-    const page = Math.max(
-      1,
-      parseInt(searchParams.get("page") || "1", 10)
-    );
-
-    const limit = Math.max(
-      1,
-      parseInt(searchParams.get("limit") || "10", 10)
-    );
-
-    const topic = searchParams.get("topic");
-    const date = searchParams.get("date");
-
-    const where: {
-      topic?: string;
-      createdAt?: {
-        gte: Date;
-        lt: Date;
-      };
-    } = {};
-
-    if (topic) {
-      where.topic = topic;
+    if (!Number.isInteger(postId) || postId <= 0) {
+      return NextResponse.json(
+        { error: "A valid postId is required" },
+        { status: 400 }
+      );
     }
 
-    if (date) {
-      const targetDate = new Date(date);
+    const questions = await db.currentAffairsQuiz.findMany({
+      where: { currentAffairsId: postId },
+      orderBy: { createdAt: "asc" },
+    });
 
-      if (Number.isNaN(targetDate.getTime())) {
-        return NextResponse.json(
-          { error: "Invalid date format" },
-          { status: 400 }
-        );
-      }
-
-      const nextDate = new Date(targetDate);
-      nextDate.setDate(nextDate.getDate() + 1);
-
-      where.createdAt = {
-        gte: targetDate,
-        lt: nextDate,
-      };
-    }
-
-    const [posts, totalCount] = await Promise.all([
-      db.currentAffairsQuizPost.findMany({
-        where,
-        orderBy: { createdAt: "desc" },
-        skip: (page - 1) * limit,
-        take: limit,
-        include: {
-          currentAffairsQuizzes: true,
-        },
-      }),
-
-      db.currentAffairsQuizPost.count({
-        where,
-      }),
-    ]);
-
-    return NextResponse.json(
-      {
-        posts,
-        totalCount,
-        page,
-        limit,
-        totalPages: Math.ceil(totalCount / limit),
-      },
-      { status: 200 }
-    );
+    return NextResponse.json(questions);
   } catch (error) {
-    console.error("Failed to fetch current affairs quiz posts:", error);
-
+    console.error("Failed to fetch current-affairs quiz questions:", error);
     return NextResponse.json(
-      { error: "Failed to fetch current affairs quiz posts" },
+      { error: "Failed to fetch current-affairs quiz questions" },
       { status: 500 }
     );
   }
