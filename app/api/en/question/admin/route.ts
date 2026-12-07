@@ -8,13 +8,18 @@ export async function POST(req: Request) {
     await requireAdmin();
     const body = await req.json();
 
-    const { quizId, ...rest } = body;
+    const { parentId, ...rest } = body;
+    const parentIdNumber = Number(parentId);
+
+    if (!Number.isInteger(parentIdNumber) || parentIdNumber <= 0) {
+      return NextResponse.json({ error: "parentId is required" }, { status: 400 });
+    }
 
     const question = await db.question.create({
       data: {
         ...rest,
         quiz: {
-          connect: { id: quizId },
+          connect: { id: parentIdNumber },
         },
       },
     });
@@ -31,7 +36,7 @@ export async function GET(req: Request) {
     await requireAdmin();
     const { searchParams } = new URL(req.url);
 
-    const quizIdParam = searchParams.get("quizId");
+    const parentIdParam = searchParams.get("parentId");
     const quesId = searchParams.get("quesId");
 
     if (quesId) {
@@ -47,16 +52,15 @@ export async function GET(req: Request) {
       return NextResponse.json(question);
     }
 
-    if (quizIdParam) {
-      const quizId = parseInt(quizIdParam, 10);
+    if (parentIdParam) {
+      const parentId = parseInt(parentIdParam, 10);
 
-      if (isNaN(quizId)) {
-        return NextResponse.json({ error: "Invalid quizId" }, { status: 400 });
+      if (isNaN(parentId)) {
+        return NextResponse.json({ error: "Invalid parentId" }, { status: 400 });
       }
 
-      // Fetch questions filtered by quizId
       const questions = await db.question.findMany({
-        where: { quizId },
+        where: { quizId: parentId },
         orderBy: { createdAt: "desc" },
       });
   
@@ -65,7 +69,7 @@ export async function GET(req: Request) {
     }
 
     return NextResponse.json(
-      { error: "Either quizId or quesId query param is required" },
+      { error: "Either parentId or quesId query param is required" },
       { status: 400 }
     );
   } catch (error) {
@@ -107,7 +111,7 @@ export async function PATCH(req: Request) {
     await requireAdmin();
     const body = await req.json();
 
-    const { quesId, ...rawData } = body;
+    const { quesId } = body;
 
     if (!quesId) {
       return NextResponse.json(
@@ -118,7 +122,9 @@ export async function PATCH(req: Request) {
 
     //  Clean undefined values
     const updateData = Object.fromEntries(
-      Object.entries(rawData).filter(([_, v]) => v !== undefined)
+      Object.entries(body).filter(
+        ([key, value]) => key !== "quesId" && key !== "parentId" && value !== undefined
+      )
     );
 
     const updatedQuestion = await db.question.update({
@@ -130,12 +136,12 @@ export async function PATCH(req: Request) {
 
     return NextResponse.json(updatedQuestion);
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Update question error:", error);
 
     return NextResponse.json(
       {
-        error: error.message || "Update failed",
+        error: error instanceof Error ? error.message : "Update failed",
       },
       { status: 500 }
     );

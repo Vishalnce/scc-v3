@@ -5,7 +5,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import Select from "react-select";
 import { useForm } from "react-hook-form";
 import { useState, useCallback, useEffect, use, useRef } from "react";
-import Editor from "@/Components/admin/editor-page"; // adjust path if needed
+import Editor from "@/Components/admin/editor-page"; 
 import type { TocItem } from "@/Components/admin/toc";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
@@ -22,6 +22,7 @@ type PostType = {
   description: string;
   editorHtml: string;
   timeLimit: number;
+  timeLimitPremium: number | null;
   timeToRead: number;
   toc: string;
 };
@@ -214,7 +215,7 @@ export default function Page({
       if (res.ok) {
         setPostId(result.post.id);
         alert(isEdit ? "Post updated successfully!" : "Post created!");
-        router.push("/current-affairs");
+
       } else {
         alert("Failed to save post");
       }
@@ -551,7 +552,30 @@ export default function Page({
         />
       </div>
 
+ 
+
       <div>
+        <label
+          htmlFor="timeToRead"
+          className="block mb-2 font-semibold text-gray-700"
+        >
+          Time limit For Read BLog
+        </label>
+        <input
+          id="timeToRead"
+          type="number"
+          step="0.000001"
+          min="0"
+          max="200"
+          {...register("timeToRead", { valueAsNumber: true })}
+          placeholder="Time limit FOR QUIZ"
+          className="border border-gray-300 p-3 w-full rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+        />
+      </div>
+
+
+
+           <div>
         <label
           htmlFor="timeLimit"
           className="block mb-2 font-semibold text-gray-700"
@@ -570,21 +594,26 @@ export default function Page({
         />
       </div>
 
-      <div>
+
+
+         <div>
         <label
-          htmlFor="timeLimit"
+          htmlFor="timeLimitPremium"
           className="block mb-2 font-semibold text-gray-700"
         >
-          Time limit For Read BLog
+          Time limit FOR Premium QUIZ
         </label>
         <input
-          id="timeLimit"
+          id="timeLimitPremium"
           type="number"
           step="0.000001"
           min="0"
           max="200"
-          {...register("timeToRead", { valueAsNumber: true })}
-          placeholder="Time limit FOR QUIZ"
+          {...register("timeLimitPremium", {
+            valueAsNumber: true,
+            required: "Premium quiz time limit is required",
+          })}
+          placeholder="Time limit FOR Premium QUIZ"
           className="border border-gray-300 p-3 w-full rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
       </div>

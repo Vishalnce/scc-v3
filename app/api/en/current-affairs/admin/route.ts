@@ -8,8 +8,6 @@ import { requireAdmin } from "@/lib/adminCheck";
 export async function GET(req: NextRequest) {
   try {
     await requireAdmin();
-    const session = await requireAdmin();
-    if (session instanceof NextResponse) return session;
 
     const url = new URL(req.url);
     const slug = url.searchParams.get("slug");
@@ -44,8 +42,6 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     await requireAdmin();
-    const session = await requireAdmin();
-    if (session instanceof NextResponse) return session;
 
     const body = await req.json();
 
@@ -67,7 +63,6 @@ export async function PATCH(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     await requireAdmin();
-    const session = await requireAdmin();
 
     const body = await req.json();
 
@@ -83,6 +78,8 @@ export async function POST(req: NextRequest) {
       editorHtml,
       toc,
       timeToRead,
+      timeLimit,
+      timeLimitPremium,
     } = body;
 
     const result = await db.$transaction(async (tx) => {
@@ -99,6 +96,8 @@ export async function POST(req: NextRequest) {
           description,
           editorHtml,
           timeToRead,
+          timeLimit,
+          timeLimitPremium,
           toc,
         },
       });
@@ -120,11 +119,17 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, post: result });
 
-  } catch (error: any) {
-    console.error("POST error:", error.message || error);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Internal Server Error";
+    const errorCode =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined;
+
+    console.error("POST error:", errorMessage);
 
     // Optional: handle unique slug error
-    if (error.code === "P2002") {
+    if (errorCode === "P2002") {
       return NextResponse.json(
         { error: "Slug already exists" },
         { status: 400 }
@@ -132,7 +137,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { error: error.message || "Internal Server Error" },
+      { error: errorMessage },
       { status: 500 }
     );
   }
@@ -177,8 +182,10 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true, post: result });
 
-  } catch (error: any) {
-    if (error.message === "Not found") {
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Internal Server Error";
+
+    if (errorMessage === "Not found") {
       return NextResponse.json({ error: "Not Found" }, { status: 404 });
     }
 

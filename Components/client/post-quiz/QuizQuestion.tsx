@@ -3,6 +3,8 @@ import { useState, useRef, useCallback } from "react";
 import CountdownTimer from "./CountdownTimer";
 import { FaRegCircle } from "react-icons/fa";
 import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
+import Image from "next/image";
+import type { QuizQuestion as QuizQuestionType } from "./types";
 
 export default function QuizQuestion({
   questions,
@@ -11,7 +13,7 @@ export default function QuizQuestion({
   setTimeTaken,
   onFinish,
 }: {
-  questions: any[];
+  questions: QuizQuestionType[];
   topic: string;
   timeLimit: number;
   setTimeTaken: (second: number) => void;
@@ -99,9 +101,20 @@ export default function QuizQuestion({
         {/* Question */}
         <h3 className="text-lg font-semibold mb-4">{q.questionText}</h3>
 
+        {q.questionImage && (
+          <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-xl">
+            <Image
+              src={q.questionImage}
+              alt="Question"
+              fill
+              className="object-contain"
+            />
+          </div>
+        )}
+
         {/* Options */}
         <div className="space-y-3">
-          {q.options.map((opt: { text: string }, index: number) => {
+          {q.options.map((opt, index) => {
             const isSelected = answers[current]?.answer === index;
 
             return (
@@ -113,6 +126,16 @@ export default function QuizQuestion({
               >
                 {/* Option text */}
                 <span className="text-left text-sm">{opt.text}</span>
+                {opt.image && (
+                  <span className="relative ml-3 h-16 w-24 shrink-0 overflow-hidden rounded">
+                    <Image
+                      src={opt.image}
+                      alt="Option"
+                      fill
+                      className="object-contain"
+                    />
+                  </span>
+                )}
 
                 {/* Dot indicator */}
                 <span

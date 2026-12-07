@@ -16,20 +16,35 @@ model Quiz {
 }
 
 model Question {
+  id            String        @id @default(uuid())
   quizId        Int
+
+  // Language-specific content
+  english       Json
+  hindi         Json?
+
+  // Evaluation
   correctOption Int
-  marksPositive Float
-  marksNegative Float
-  level         String
-  id            String   @id @unique @default(uuid())
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  questionImage String?
-  questionText  String?
-  options       Json
-  solution      String
-  quiz          Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  marksPositive Decimal       @db.Decimal(5,2)
+  marksNegative Decimal       @db.Decimal(6, 3)
+  level         QuestionLevel
+
+  // Metadata
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relations
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
 }
+
+enum QuestionLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
 
 model ComprehensionPassage {
   id          Int                     @id @default(autoincrement())
@@ -60,3 +75,70 @@ enum QuizType {
   quiz
   comprehension
 }
+
+//  ONE EXAMPLE OF A QUESTION OBJECT IN JSON FORMAT:
+
+// {
+//   "id": "a7b82c31-4521-4e89-9812-123456789012",
+//   "quizId": 1,
+//   "english": {
+//     "questionText": "Which is the largest planet in the Solar System?",
+//     "questionImage": "/images/solar-system.png",
+//     "options": [
+//       {
+//         "id": 1,
+//         "text": "Earth",
+//         "image": null
+//       },
+//       {
+//         "id": 2,
+//         "text": "Jupiter",
+//         "image": null
+//       },
+//       {
+//         "id": 3,
+//         "text": "Mars",
+//         "image": null
+//       },
+//       {
+//         "id": 4,
+//         "text": "Saturn",
+//         "image": null
+//       }
+//     ],
+//     "solution": "Jupiter is the largest planet in the Solar System."
+//   },
+//   "hindi": {
+//     "questionText": "सौरमंडल का सबसे बड़ा ग्रह कौन सा है?",
+//     "questionImage": "/images/solar-system.png",
+//     "options": [
+//       {
+//         "id": 1,
+//         "text": "पृथ्वी",
+//         "image": null
+//       },
+//       {
+//         "id": 2,
+//         "text": "बृहस्पति",
+//         "image": null
+//       },
+//       {
+//         "id": 3,
+//         "text": "मंगल",
+//         "image": null
+//       },
+//       {
+//         "id": 4,
+//         "text": "शनि",
+//         "image": null
+//       }
+//     ],
+//     "solution": "बृहस्पति सौरमंडल का सबसे बड़ा ग्रह है।"
+//   },
+//   "correctOption": 2,
+//   "marksPositive": "2.000",
+//   "marksNegative": "0.500",
+//   "level": "EASY",
+//   "createdAt": "2026-12-04T10:00:00.000Z",
+//   "updatedAt": "2026-12-04T10:00:00.000Z"
+// }

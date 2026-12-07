@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import DeleteButton from "./DeleteButton";
+
 import Image from "next/image";
+import DeleteButton from "./DeleteButton";
 
 type QuestionWrapperProps = {
   id: number | null;
@@ -44,13 +45,14 @@ const QuestionList = ({ id, setQuesId }: QuestionWrapperProps) => {
     setLoading(true);
     setError(null);
 
-    fetch(`/api/en/question/admin?quizId=${id}`)
+    fetch(`/api/en/current-affairs/admin/premium/quiz?postId=${id}`)
       .then((res) => {
+        if (res.status === 404) return null;
         if (!res.ok) throw new Error("Failed to fetch questions");
         return res.json();
       })
-      .then((data: QuestionType[]) => {
-        setQuestions(data);
+      .then((data: QuestionType[] | null) => {
+        setQuestions(data ?? []);
       })
       .catch((err: Error) => {
         setError(err.message);

@@ -16,7 +16,7 @@ export default function DeleteButton({
   async function handleOnDelete() {
     try {
       const res = await fetch(
-        `/api/en/question/admin?quesId=${quesId}`,
+        `/api/en/current-affairs/admin/premium/quiz?quesId=${quesId}`,
         {
           method: "DELETE",
         }

@@ -10,30 +10,33 @@ export default async function AnnounceUpcoming() {
   async function fetchNotice() {
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/en/notice/client`);
+      if (!res.ok) return { post: [] };
       const data = await res.json();
-      return data; // { contents: [...] }
+      return data;
     } catch (error) {
       console.log(`error in one liner: ${error}`);
-      return { contents: [] }; // fallback
+      return { post: [] };
     }
   }
 
   async function fetchAnnounce() {
     try {
       const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/en/announcement/client`);
+      if (!res.ok) return { post: [] };
       const data = await res.json();
-      return data; // { contents: [...] }
+      return data;
     } catch (error) {
       console.log(`error in one liner: ${error}`);
-      return { contents: [] }; // fallback
+      return { post: [] };
     }
   }
 
-  const { post } = await fetchAnnounce();
+  const announcementData = await fetchAnnounce();
+  const post = Array.isArray(announcementData?.post) ? announcementData.post : [];
 
   const data = await fetchNotice();
 
-  const noticePost = data.post;
+  const noticePost = Array.isArray(data?.post) ? data.post : [];
 
   const session = await getServerSession(NEXT_AUTH);
 

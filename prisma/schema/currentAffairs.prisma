@@ -1,39 +1,131 @@
 model CurrentAffairs {
-  id          Int        @id @default(autoincrement())
-  title       String
-  slug        String     @unique
-  image       String
-  alt         String
-  topic       String
-  summary     String
-  keywords    String
-  description String
-  editorHtml  String
-  toc         String
-  timeToRead  Int
-  timeLimit   Int     
-  createdAt   DateTime   @default(now())
-  comments    Comment[]
-  currentAffairsQuizzes   CurrentAffairsQuiz[]
+  id                    Int                  @id @default(autoincrement()) @unique
+  title                 String
+  slug                  String               @unique
+  image                 String
+  alt                   String
+  topic                 String
+  summary               String
+  keywords              String
+  description           String
+  editorHtml            String
+  toc                   String
+  timeToRead            Int
+  timeLimit             Int
+  timeLimitPremium        Int
+  createdAt             DateTime             @default(now())
+  comments              Comment[]
+  currentAffairsQuizzes CurrentAffairsQuiz[]
+
+  DetailedExplanation CurrentAffairsDetailedExplanation[]
+
+  Importance CurrentAffairsImportance[]
+  ExamFacts  CurrentAffairsExamFacts[]
+  QuickNotes CurrentAffairsQuickNotes[]
+
+  PremiumQuiz CurrentAffairsPremiumQuiz[]
 }
-
-
-
 
 // this is for current affairs quiz questions, which will be linked to the current affairs post
 
-model CurrentAffairsQuiz {
-  id            String                @id @default(uuid())
-  currentAffairsId Int
-  questionText  String
-  options       Json
-  solutionText  String
-  correctOption Int
-  marksPositive Float
-  marksNegative Float
-  level         String
-  createdAt     DateTime              @default(now())
-  updatedAt     DateTime              @updatedAt
 
-  currentAffairs CurrentAffairs @relation(fields: [currentAffairsId], references: [id], onDelete: Cascade)
+
+
+model CurrentAffairsQuiz {
+  id            String        @id @default(uuid())
+  currentAffairsId        Int
+
+  // Language-specific content
+  english       Json
+  hindi         Json?
+
+  // Evaluation
+  correctOption Int
+  marksPositive Decimal       @db.Decimal(5,2)
+  marksNegative Decimal       @db.Decimal(6, 3)
+  level         QuestionLevel
+
+  // Metadata
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relations
+ currentAffairs CurrentAffairs @relation(fields: [currentAffairsId], references: [id], onDelete: Cascade)
+
+  @@index([currentAffairsId])
 }
+
+
+
+//  BELOW ARE THE PREMIUM FEATURES
+
+// Detailes Exaplanation of the current affairs
+
+model CurrentAffairsDetailedExplanation {
+  id               String         @id @default(uuid())
+  currentAffairsId Int          @unique
+  explanationText  String
+  createdAt        DateTime       @default(now())
+  currentAffairs   CurrentAffairs @relation(fields: [currentAffairsId], references: [id], onDelete: Cascade)
+}
+
+// Importance of the current affairs
+
+model CurrentAffairsImportance {
+  id               String         @id @default(uuid())
+  currentAffairsId Int  @unique
+
+  ImportanceText   String
+  createdAt        DateTime       @default(now())
+  currentAffairs   CurrentAffairs @relation(fields: [currentAffairsId], references: [id], onDelete: Cascade)
+}
+
+// ExamFacts and Traps and RealLife examples
+
+model CurrentAffairsExamFacts {
+  id               String         @id @default(uuid())
+  currentAffairsId Int  @unique
+  examFactsText    String
+  createdAt        DateTime       @default(now())
+  currentAffairs   CurrentAffairs @relation(fields: [currentAffairsId], references: [id], onDelete: Cascade)
+}
+
+model CurrentAffairsQuickNotes {
+  id               String         @id @default(uuid())
+  currentAffairsId Int          @unique
+  quickNotesText   String
+  createdAt        DateTime       @default(now())
+  currentAffairs   CurrentAffairs @relation(fields: [currentAffairsId], references: [id], onDelete: Cascade)
+}
+
+
+
+
+
+model CurrentAffairsPremiumQuiz {
+  id            String        @id @default(uuid())
+  currentAffairsId        Int
+
+  // Language-specific content
+  english       Json
+  hindi         Json?
+
+  // Evaluation
+  correctOption Int
+  marksPositive Decimal       @db.Decimal(5,2)
+  marksNegative Decimal       @db.Decimal(6, 3)
+  level         QuestionLevel
+
+  // Metadata
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relations
+  currentAffairs CurrentAffairs @relation(fields: [currentAffairsId], references: [id], onDelete: Cascade)
+  @@index([currentAffairsId])
+}
+
+
+
+
+

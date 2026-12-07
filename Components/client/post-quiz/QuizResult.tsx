@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { MdKeyboardArrowLeft, MdKeyboardArrowRight } from "react-icons/md";
+import type { QuizQuestion } from "./types";
 
 type QuizItem = {
   id: string;
@@ -21,7 +22,7 @@ type QuizItem = {
 };
 
 type Props = {
-  quizData: QuizItem[];
+  quizData: QuizQuestion[];
   answers: { answer: number | null }[];
   onRestart: () => void;
 };
@@ -30,34 +31,30 @@ export default function QuizResultNew({ quizData, answers, onRestart }: Props) {
   const [current, setCurrent] = useState(0);
 
   const total = quizData.length;
- 
+
   // console.log(answers)
 
-const correct = quizData.reduce(
-  (acc, q, i) =>
-    acc + (answers[i]?.answer === q.correctOption - 1 ? 1 : 0),
-  0,
-);
+  const correct = quizData.reduce(
+    (acc, q, i) => acc + (answers[i]?.answer === q.correctOption - 1 ? 1 : 0),
+    0,
+  );
 
-const incorrect = quizData.reduce(
-  (acc, q, i) =>
-    acc +
-    (answers[i]?.answer !== null &&
-    answers[i]?.answer !== q.correctOption - 1
-      ? 1
-      : 0),
-  0,
-);
+  const incorrect = quizData.reduce(
+    (acc, q, i) =>
+      acc +
+      (answers[i]?.answer !== null && answers[i]?.answer !== q.correctOption - 1
+        ? 1
+        : 0),
+    0,
+  );
 
   const notAttempted = total - correct - incorrect;
 
   const percentage = Math.round((correct / total) * 100);
 
-const q = quizData[current];
-const userAnswerIndex = answers[current]?.answer;
-const correctAnswerIndex = q.correctOption - 1;
-
-
+  const q = quizData[current];
+  const userAnswerIndex = answers[current]?.answer;
+  const correctAnswerIndex = q.correctOption - 1;
 
   // 🎯 Circle math
   const radius = 70;
@@ -86,7 +83,7 @@ const correctAnswerIndex = q.correctOption - 1;
   };
 
   const selectedMessage = getMessage();
-  
+
   return (
     <>
       {/* RESULT CARD  */}
@@ -158,7 +155,9 @@ const correctAnswerIndex = q.correctOption - 1;
 
           <div className="bg-[#F8FAFC] dark:bg-[#343435] shadow rounded py-4 text-center">
             <p className="text-2xl font-bold text-gray-600 ">{notAttempted}</p>
-            <p className="text-sm text-gray-500 dark:text-white">Not Attempted</p>
+            <p className="text-sm text-gray-500 dark:text-white">
+              Not Attempted
+            </p>
           </div>
         </div>
 
@@ -188,6 +187,17 @@ const correctAnswerIndex = q.correctOption - 1;
 
         <h3 className="font-semibold mb-4 dark:text-white">{q.questionText}</h3>
 
+        {q.questionImage && (
+          <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-xl">
+            <Image
+              src={q.questionImage}
+              alt="Question"
+              fill
+              className="object-contain"
+            />
+          </div>
+        )}
+
         {/* Options */}
         <div className="space-y-3">
           {q.options.map((opt, idx) => {
@@ -208,6 +218,16 @@ const correctAnswerIndex = q.correctOption - 1;
                 }`}
               >
                 <span>{opt.text}</span>
+                {opt.image && (
+                  <span className="relative ml-3 h-16 w-24 shrink-0 overflow-hidden rounded">
+                    <Image
+                      src={opt.image}
+                      alt="Option"
+                      fill
+                      className="object-contain"
+                    />
+                  </span>
+                )}
 
                 {isCorrect && <span className="text-green-600">✔</span>}
                 {isWrong && <span className="text-red-600">✖</span>}
@@ -243,9 +263,12 @@ const correctAnswerIndex = q.correctOption - 1;
 
         {/* Explanation */}
         <div className="mt-4">
-          <p className="text-gray-600 dark:text-white">
-            {q.solutionText || "No explanation provided."}
-          </p>
+          <div
+            className="text-gray-600 dark:text-white [&_a]:text-[#047077] [&_a]:underline [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
+            dangerouslySetInnerHTML={{
+              __html: q.solutionText || "No explanation provided.",
+            }}
+          />
         </div>
 
         {/* Navigation */}
@@ -256,9 +279,8 @@ const correctAnswerIndex = q.correctOption - 1;
             className="px-4 py-2 bg-[#047077] text-white rounded disabled:opacity-50"
           >
             <div className="flex items-center gap-1">
-                 <MdKeyboardArrowLeft /> Prev
+              <MdKeyboardArrowLeft /> Prev
             </div>
-         
           </button>
 
           <button
@@ -267,9 +289,8 @@ const correctAnswerIndex = q.correctOption - 1;
             className="px-4 py-2 bg-[#047077] text-white rounded disabled:opacity-50"
           >
             <div className="flex items-center gap-1">
-               Next <MdKeyboardArrowRight />
+              Next <MdKeyboardArrowRight />
             </div>
-           
           </button>
         </div>
       </div>

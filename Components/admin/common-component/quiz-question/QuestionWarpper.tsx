@@ -6,9 +6,14 @@ import QuestionList from './QuestionList'
 
 type QuestionWrapperProps = {
   id: number | null;
+  /** Endpoint used to create, read, update, and delete questions. */
+  apiPath: string;
 };
 
-function QuestionWarpper( {id}:QuestionWrapperProps ) {
+function QuestionWarpper({
+  id,
+  apiPath,
+}: QuestionWrapperProps) {
 
   const [quesId,setQuesId] = useState<string | null >(null)
 
@@ -29,8 +34,19 @@ function QuestionWarpper( {id}:QuestionWrapperProps ) {
 
   return (
    <>
-   <QuestionForm id ={id} onSuccess={handleRefresh} quesId={quesId} setQuesId={setQuesId} />
-   <QuestionList id ={id} key={refreshKey} setQuesId ={setQuesId} />
+   <QuestionForm
+     id={id}
+     apiPath={apiPath}
+     onSuccess={handleRefresh}
+     quesId={quesId}
+     setQuesId={setQuesId}
+   />
+   <QuestionList
+     id={id}
+     apiPath={apiPath}
+     key={refreshKey}
+     setQuesId={setQuesId}
+   />
    </>
   )
 }

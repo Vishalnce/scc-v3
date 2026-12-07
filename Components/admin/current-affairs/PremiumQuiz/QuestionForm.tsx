@@ -24,6 +24,8 @@ type QuestionFormData = {
   }[]; // matches Json array of options in model
 
   solution: string;
+  solutionText: string;
+  tag: string[];
 
   correctOption: number;
   marksPositive: number;
@@ -34,6 +36,8 @@ type QuestionFormData = {
 type FormDataType = {};
 
 function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
+  const [tags, setTags] = useState<string[]>([]);
+  const [tagInput, setTagInput] = useState("");
   const initialSolutionRef = useRef<string>(""); // ✅ ADD THIS
   const {
     register: registerQ,
@@ -51,6 +55,8 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
         { text: "", image: "" },
       ],
       solution: "",
+      solutionText: "",
+      tag: [],
       correctOption: undefined,
       marksPositive: undefined,
       marksNegative: undefined,
@@ -58,10 +64,24 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     },
   });
 
+  const addTag = () => {
+    const newTag = tagInput.trim();
+    if (!newTag || tags.some((tag) => tag.toLowerCase() === newTag.toLowerCase())) return;
+
+    setTags((currentTags) => [...currentTags, newTag]);
+    setTagInput("");
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    setTags((currentTags) => currentTags.filter((tag) => tag !== tagToRemove));
+  };
+
   async function onSubmitQuestion(data: any) {
     const payload = {
       ...data,
       solution: editorData.html, // ✅ only string
+      solutionText: editorData.html,
+      tag: tags,
     };
 
     if (id === null) {
@@ -71,11 +91,11 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
 
     const fullData = {
       ...payload,
-      quizId: id, // id comes from props //
+      postId: id,
     };
 
     try {
-      const res = await fetch("/api/en/question/admin", {
+      const res = await fetch(`/api/en/current-affairs/admin/premium/quiz?postId=${id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -102,6 +122,8 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
           { text: "", image: "" },
         ],
         solution: "",
+        solutionText: "",
+        tag: [],
         correctOption: undefined,
         marksPositive: undefined,
         marksNegative: undefined,
@@ -113,6 +135,8 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
       setQuestionImageUrl("");
       setOptionImageFiles([null, null, null, null]);
       setOptionImageUrls(["", "", "", ""]);
+      setTags([]);
+      setTagInput("");
       initialSolutionRef.current = data.solution || "";
       setEditorData({
         html: "",
@@ -129,11 +153,13 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
   useEffect(() => {
     if (!quesId) {
       resetQ();
+      setTags([]);
+      setTagInput("");
       setEditorData({ html: "", toc: [] }); // ✅ also reset editor
       return;
     }
 
-    fetch(`/api/en/question/admin?quesId=${quesId}`)
+    fetch(`/api/en/current-affairs/admin/premium/quiz?quesId=${quesId}`)
       .then((res) => res.json())
       .then((data) => {
         console.log(data);
@@ -159,6 +185,8 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
             },
           ],
           solution: data.solution || "",
+          solutionText: data.solutionText || data.solution || "",
+          tag: Array.isArray(data.tag) ? data.tag : [],
           correctOption: data.correctOption ?? undefined,
           marksPositive: data.marksPositive ?? undefined,
           marksNegative: data.marksNegative ?? undefined,
@@ -167,11 +195,12 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
         initialSolutionRef.current = data.solution || "";
         //  THIS IS THE FIX
         setEditorData({
-          html: data.solution || "",
+          html: data.solutionText || data.solution || "",
           toc: [],
         });
 
         setQuestionImageUrl(data.questionImage || "");
+        setTags(Array.isArray(data.tag) ? data.tag : []);
         setOptionImageUrls([
           data.options?.[0]?.image ?? "",
           data.options?.[1]?.image ?? "",
@@ -200,16 +229,18 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
     const payload = {
       ...data,
       solution: editorData.html,
+      solutionText: editorData.html,
+      tag: tags,
     };
 
     const fullData = {
       ...payload,
-      quizId: id,
+      postId: id,
       quesId,
     };
 
     try {
-      const res = await fetch("/api/en/question/admin", {
+      const res = await fetch(`/api/en/current-affairs/admin/premium/quiz?postId=${id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(fullData),
@@ -248,6 +279,8 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
           { text: "", image: "" },
         ],
         solution: "",
+        solutionText: "",
+        tag: [],
         correctOption: undefined,
         marksPositive: undefined,
         marksNegative: undefined,
@@ -258,6 +291,8 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
       setQuestionImageUrl("");
       setOptionImageFiles([null, null, null, null]);
       setOptionImageUrls(["", "", "", ""]);
+      setTags([]);
+      setTagInput("");
 
       setEditorData({
         html: "",
@@ -734,6 +769,45 @@ function QuestionForm({ id, onSuccess, quesId, setQuesId }: QuestionFormProps) {
 
         {/* OTHER FIELDS */}
         <div className="grid grid-cols-2 gap-4">
+          <div className="col-span-2">
+            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+              Tags
+            </label>
+            <div className="flex flex-wrap gap-2 rounded border bg-gray-50 p-2 dark:bg-[#1c1c1c]">
+              {tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="flex items-center gap-1 rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800 dark:bg-blue-950 dark:text-blue-200"
+                >
+                  {tag}
+                  <button
+                    type="button"
+                    onClick={() => removeTag(tag)}
+                    className="font-bold leading-none hover:text-red-600"
+                    aria-label={`Remove ${tag} tag`}
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+              <input
+                type="text"
+                value={tagInput}
+                onChange={(event) => setTagInput(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter") {
+                    event.preventDefault();
+                    addTag();
+                  }
+                }}
+                onBlur={addTag}
+                placeholder={tags.length ? "Add another tag" : "Type a tag and press Enter"}
+                className="min-w-48 flex-1 bg-transparent p-1 outline-none dark:text-white"
+              />
+            </div>
+            <p className="mt-1 text-xs text-gray-500">Press Enter after each tag.</p>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
               Correct Option Number

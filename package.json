@@ -63,6 +63,7 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@mermaid-js/mermaid-cli": "^11.17.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^20.19.19",
@@ -71,6 +72,8 @@
     "eslint": "^9",
     "eslint-config-next": "15.3.4",
     "prisma": "^6.16.3",
+    "prisma-erd-generator": "^3.2.1",
+    "puppeteer": "^25.19.0",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   }

@@ -4,17 +4,17 @@ import db from "@/lib/db";
 
 export async function GET(req: NextRequest) {
   try {
-    const postId = Number(new URL(req.url).searchParams.get("postId"));
+    const parentId = Number(new URL(req.url).searchParams.get("parentId"));
 
-    if (!Number.isInteger(postId) || postId <= 0) {
+    if (!Number.isInteger(parentId) || parentId <= 0) {
       return NextResponse.json(
-        { error: "A valid postId is required" },
+        { error: "A valid parentId is required" },
         { status: 400 }
       );
     }
 
     const questions = await db.currentAffairsQuiz.findMany({
-      where: { currentAffairsId: postId },
+      where: { currentAffairsId: parentId },
       orderBy: { createdAt: "asc" },
     });
 

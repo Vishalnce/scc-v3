@@ -1,7 +1,53 @@
 
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import db from "@/lib/db";
 import { requireAdmin } from "@/lib/adminCheck";
+
+type QuestionContent = {
+  questionText: string;
+  questionImage: string | null;
+  options: { id: number; text: string; image: string | null }[];
+  solution: string;
+};
+
+type QuestionPayload = {
+  quesId?: string;
+  parentId?: number;
+  english?: QuestionContent;
+  hindi?: QuestionContent | null;
+  questionText?: string;
+  options?: { text?: string }[];
+  solutionText?: string;
+  correctOption?: number;
+  marksPositive?: number;
+  marksNegative?: number;
+  level?: "EASY" | "MEDIUM" | "HARD";
+};
+
+// Supports the reusable question form and the older flat question payload.
+function getEnglishContent(body: QuestionPayload): QuestionContent | null {
+  if (body.english) return body.english;
+
+  if (!body.questionText || !Array.isArray(body.options) || !body.solutionText) {
+    return null;
+  }
+
+  return {
+    questionText: body.questionText,
+    questionImage: null,
+    options: body.options.map((option: { text?: string }, index: number) => ({
+      id: index + 1,
+      text: option.text ?? "",
+      image: null,
+    })),
+    solution: body.solutionText,
+  };
+}
+
+function asJson(value: QuestionContent): Prisma.InputJsonValue {
+  return value as unknown as Prisma.InputJsonValue;
+}
 
 // GET: Fetch questions for a current-affairs post or one question by ID.
 export async function GET(req: NextRequest) {
@@ -11,7 +57,7 @@ export async function GET(req: NextRequest) {
 
     const url = new URL(req.url);
     const quesId = url.searchParams.get("quesId");
-    const postId = url.searchParams.get("postId");
+    const parentId = url.searchParams.get("parentId");
 
     if (quesId) {
       const question = await db.currentAffairsQuiz.findUnique({
@@ -28,11 +74,11 @@ export async function GET(req: NextRequest) {
       return NextResponse.json(question);
     }
 
-    const currentAffairsId = Number(postId);
+    const currentAffairsId = Number(parentId);
 
     if (!Number.isInteger(currentAffairsId) || currentAffairsId <= 0) {
       return NextResponse.json(
-        { error: "postId is required" },
+        { error: "parentId is required" },
         { status: 400 }
       );
     }
@@ -59,8 +105,8 @@ export async function PATCH(req: NextRequest) {
     const session = await requireAdmin();
     if (session instanceof NextResponse) return session;
 
-    const body = await req.json();
-    const { quesId, postId, ...data } = body;
+    const body = (await req.json()) as QuestionPayload;
+    const { quesId, parentId, hindi, correctOption, marksPositive, marksNegative, level } = body;
 
     if (!quesId) {
       return NextResponse.json(
@@ -69,29 +115,24 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    const allowedFields = [
-      "questionText",
-      "options",
-      "solutionText",
-      "correctOption",
-      "marksPositive",
-      "marksNegative",
-      "level",
-    ] as const;
-
-    const updateData: Record<string, unknown> = {};
-
-    for (const field of allowedFields) {
-      if (data[field] !== undefined) {
-        updateData[field] = data[field];
-      }
+    const questionContent = getEnglishContent(body);
+    if (!questionContent) {
+      return NextResponse.json(
+        { error: "English question content is required" },
+        { status: 400 }
+      );
     }
 
     const updated = await db.currentAffairsQuiz.update({
       where: { id: quesId },
       data: {
-        ...updateData,
-        ...(postId ? { currentAffairsId: Number(postId) } : {}),
+        english: asJson(questionContent),
+        hindi: hindi ? asJson(hindi) : Prisma.JsonNull,
+        correctOption,
+        marksPositive,
+        marksNegative,
+        level,
+        ...(parentId ? { currentAffairsId: Number(parentId) } : {}),
       },
     });
 
@@ -112,27 +153,23 @@ export async function POST(req: NextRequest) {
     const session = await requireAdmin();
     if (session instanceof NextResponse) return session;
 
-    const body = await req.json();
+    const body = (await req.json()) as QuestionPayload;
 
-    const {
-      postId,
-      currentAffairsId,
-      questionText,
-      options,
-      solutionText,
-      correctOption,
-      marksPositive,
-      marksNegative,
-      level,
-    } = body;
+    const { parentId, hindi, correctOption, marksPositive, marksNegative, level } = body;
+    const english = getEnglishContent(body);
 
-    const affairId = Number(currentAffairsId ?? postId);
+    const affairId = Number(parentId);
+
+    if (!english) {
+      return NextResponse.json(
+        { error: "English question content is required" },
+        { status: 400 }
+      );
+    }
 
     if (
       !Number.isInteger(affairId) ||
-      !questionText ||
-      !Array.isArray(options) ||
-      !solutionText ||
+      typeof correctOption !== "number" ||
       !Number.isInteger(correctOption) ||
       typeof marksPositive !== "number" ||
       typeof marksNegative !== "number" ||
@@ -147,9 +184,8 @@ export async function POST(req: NextRequest) {
     const question = await db.currentAffairsQuiz.create({
       data: {
         currentAffairsId: affairId,
-        questionText,
-        options,
-        solutionText,
+        english: asJson(english),
+        hindi: hindi ? asJson(hindi) : Prisma.JsonNull,
         correctOption,
         marksPositive,
         marksNegative,
@@ -161,7 +197,7 @@ export async function POST(req: NextRequest) {
       { success: true, question },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("POST current-affairs quiz error:", error);
 
     return NextResponse.json(

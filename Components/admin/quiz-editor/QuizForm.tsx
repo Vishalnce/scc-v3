@@ -8,10 +8,8 @@ import {
   subjectOptions,
   topicOptions,
 } from "@/constants/admin-quiz/options";
-import QuestionWarpper from "./QuestionWarpper";
-import EnglishComprehensionWrapper from "./comprehension/EnglishComprehensionWrapper";
 
-type PostFormQuizProps = {
+export type PostFormQuizProps = {
   id?: number;
   title: string;
   description: string;
@@ -25,12 +23,7 @@ type PostFormQuizProps = {
 
 type OptionType = { value: string; label: string };
 
-function PostFormQuiz({ post, editId }: { post?: PostFormQuizProps; editId?: string | number; }) {
-
-  const [postId, setPostId] = useState<number | null>(null);
-  const [editorMode, setEditorMode] = useState<"questions" | "comprehension">(
-    post?.type === "comprehension" ? "comprehension" : "questions"
-  );
+function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFormQuizProps; editId?: string | number; setQuizId?: (id: number) => void; setQuizType?: (type: NonNullable<PostFormQuizProps["type"]>) => void }) {
 
   const [selectedCategory, setSelectedCategory] = useState<OptionType | null>(
     null
@@ -64,10 +57,12 @@ function PostFormQuiz({ post, editId }: { post?: PostFormQuizProps; editId?: str
 
       if (res.status === 200 && result.message === "Quiz already exists") {
         alert("⚠️ Quiz already exists!");
-        setPostId(result.quiz.id);
+        setQuizId?.(result.quiz.id);
+        setQuizType?.(data.type || "quiz");
       } else if (res.status === 201) {
         alert("✅ Quiz created successfully!");
-        setPostId(result.quiz.id);
+        setQuizId?.(result.quiz.id);
+        setQuizType?.(data.type || "quiz");
       } else {
         alert("❌ Failed to create quiz. Please try again.");
       }
@@ -125,7 +120,6 @@ function PostFormQuiz({ post, editId }: { post?: PostFormQuizProps; editId?: str
 
     if (post?.type) {
       setValue("type", post.type);
-      setEditorMode(post.type === "comprehension" ? "comprehension" : "questions");
     }
   }, [post, setValue]);
 
@@ -166,8 +160,6 @@ function PostFormQuiz({ post, editId }: { post?: PostFormQuizProps; editId?: str
     }
   }
 
-
-  const activeQuizId = editId ? Number(editId) : postId;
 
   return (
     <div className="max-w-[90%] mx-auto space-y-8 p-4">
@@ -279,7 +271,7 @@ function PostFormQuiz({ post, editId }: { post?: PostFormQuizProps; editId?: str
                 checked={selectedType === "quiz"}
                 onChange={() => {
                   setValue("type", "quiz");
-                  setEditorMode("questions");
+                  setQuizType?.("quiz");
                 }}
                 className="accent-indigo-600 w-4 h-4"
               />
@@ -303,7 +295,7 @@ function PostFormQuiz({ post, editId }: { post?: PostFormQuizProps; editId?: str
                 checked={selectedType === "comprehension"}
                 onChange={() => {
                   setValue("type", "comprehension");
-                  setEditorMode("comprehension");
+                  setQuizType?.("comprehension");
                 }}
                 className="accent-indigo-600 w-4 h-4"
               />
@@ -348,80 +340,8 @@ function PostFormQuiz({ post, editId }: { post?: PostFormQuizProps; editId?: str
 
       </form>
 
-      {/* TWO BOXES: ENTER QUESTION vs ENTER PASSAGE */}
-      <div className="border-t pt-6 space-y-4">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <h2 className="text-xl font-bold text-gray-800">
-            Quiz Content Section
-          </h2>
-          {!activeQuizId && (
-            <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-full font-medium">
-              ⚠️ Save quiz above before adding questions or passages
-            </span>
-          )}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Box 1: Enter Question */}
-          <button
-            type="button"
-            onClick={() => setEditorMode("questions")}
-            className={`p-5 rounded-xl border-2 text-left transition-all cursor-pointer ${editorMode === "questions"
-                ? "border-indigo-600 bg-indigo-50/60 shadow-md ring-2 ring-indigo-500/20"
-                : "border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50"
-              }`}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">📝</span>
-                <h3 className="font-bold text-gray-900 text-base">Enter Question</h3>
-              </div>
-              {editorMode === "questions" && (
-                <span className="text-xs bg-indigo-600 text-white font-semibold px-2.5 py-1 rounded-full">
-                  Active
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-gray-600 mt-2">
-              Add standalone multiple-choice questions directly to this quiz.
-            </p>
-          </button>
-
-          {/* Box 2: Enter Passage */}
-          <button
-            type="button"
-            onClick={() => setEditorMode("comprehension")}
-            className={`p-5 rounded-xl border-2 text-left transition-all cursor-pointer ${editorMode === "comprehension"
-                ? "border-indigo-600 bg-indigo-50/60 shadow-md ring-2 ring-indigo-500/20"
-                : "border-gray-300 bg-white hover:border-gray-400 hover:bg-gray-50"
-              }`}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">📖</span>
-                <h3 className="font-bold text-gray-900 text-base">Enter Passage</h3>
-              </div>
-              {editorMode === "comprehension" && (
-                <span className="text-xs bg-indigo-600 text-white font-semibold px-2.5 py-1 rounded-full">
-                  Active
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-gray-600 mt-2">
-              Add reading comprehension passages and attach multiple questions under each passage.
-            </p>
-          </button>
-        </div>
-
-        {/* Render Active Editor */}
-        <div className="mt-6">
-          {editorMode === "questions" ? (
-            <QuestionWarpper id={activeQuizId} />
-          ) : (
-            <EnglishComprehensionWrapper id={activeQuizId} quizId={activeQuizId} />
-          )}
-        </div>
-      </div>
+     
+    
     </div>
 
   );
