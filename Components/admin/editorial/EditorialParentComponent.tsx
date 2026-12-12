@@ -1,14 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
-import React from "react";
-import ParentComponent from "../current-affairs-quiz/ParentComponent";
 
-import PostFormBlog from "./PostFormEditorial";
-import BlogQuizWrapper from "./EditorialQuizWrapper";
-import PostFormEditorial from "./PostFormEditorial";
-import EditorialQuizWrapper from "./EditorialQuizWrapper";
+import { useState } from "react";
+import PostForm from "./PostForm";
+import EditorialQuizWrapper from "./Questions/EditorialQuizWrapper";
+import DetailedExplanation from "./DetailedExplanation/DetailedExplanation";
+import ImportanceForExam from "./ImportanceForExam/ImportanceForExam";
+import ExamFacts from "./ExamFacts/ExamFacts";
+import QuickNotes from "./QuickNotes/QuickNotes";
+import PremiumQuestionWrapper from "./PremiumQuiz/QuestionWrapper";
 
-type PostType = {
+type EditorialPost = {
   title: string;
   slug: string;
   topic: string;
@@ -19,38 +20,81 @@ type PostType = {
   description: string;
   editorHtml: string;
   timeLimit: number;
+  timeLimitPremium: number | null;
   timeToRead: number;
   toc: string;
 };
 
-function EditorialParentComponent({
+const tabs = [
+  { id: "post", label: "Editorial Form" },
+  { id: "questions", label: "Questions" },
+  { id: "explanation", label: "Detailed Explanation" },
+  { id: "importance", label: "Importance for Exam" },
+  { id: "facts", label: "Exam Facts" },
+  { id: "notes", label: "Quick Notes" },
+  { id: "premium", label: "Premium Quiz" },
+] as const;
+
+type TabId = (typeof tabs)[number]["id"];
+
+export default function EditorialParentComponent({
   post,
-  editPostId,
+  editPostId = null,
 }: {
-  post?: PostType;
+  post?: EditorialPost;
   editPostId?: number | null;
 }) {
   const [postId, setPostId] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (postId !== null) {
-      console.log("Parent got new postId:", postId);
-    }
-  }, [postId]);
+  const [activeTab, setActiveTab] = useState<TabId>("post");
+  const editorialId = postId ?? editPostId;
+  const hasEditorialId = editorialId !== null;
 
   return (
-    <>
-      <PostFormEditorial post={post} setPostId={setPostId} />
+    <section className="mx-auto w-full max-w-[1440px] p-4 sm:p-6">
+      <div className="mb-5 flex flex-col items-center border-b border-slate-200 pb-5 text-center">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          {post ? "Edit Editorial" : "Create an Editorial"}
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          Add the editorial, its questions, and premium study material.
+        </p>
 
-      <EditorialQuizWrapper id={postId ?? editPostId ?? null} />
+        <div className="mt-5 flex w-full justify-center gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Editorial sections">
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            const isLocked = tab.id !== "post" && !hasEditorialId;
 
-      {/* <PostForm  post={post} setPostId={setPostId} />
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                disabled={isLocked}
+                title={isLocked ? "Save the editorial first to unlock this section." : undefined}
+                onClick={() => setActiveTab(tab.id)}
+                className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400 disabled:shadow-none ${
+                  isActive
+                    ? "border-blue-600 bg-blue-600 text-white shadow-sm"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
-  <QuestionWarpper id={postId ?? editPostId ?? null} /> */}
-    </>
+      <div role="tabpanel" className="rounded-xl border border-slate-200 bg-slate-50/50 py-5 shadow-sm sm:py-7">
+        {activeTab === "post" && <PostForm post={post} setPostId={setPostId} />}
+        {activeTab === "questions" && <EditorialQuizWrapper id={editorialId} />}
+        {activeTab === "explanation" && <DetailedExplanation postId={editorialId} />}
+        {activeTab === "importance" && <ImportanceForExam postId={editorialId} />}
+        {activeTab === "facts" && <ExamFacts postId={editorialId} />}
+        {activeTab === "notes" && <QuickNotes postId={editorialId} />}
+        {activeTab === "premium" && <PremiumQuestionWrapper id={editorialId} />}
+      </div>
+    </section>
   );
 }
-
-// editId ? Number(editId) : postId
-
-export default EditorialParentComponent;

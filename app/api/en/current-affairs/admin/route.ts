@@ -15,6 +15,14 @@ export async function GET(req: NextRequest) {
     if (slug) {
       const post = await db.currentAffairs.findUnique({
         where: { slug },
+        include: {
+          currentAffairsQuizzes: true,
+          DetailedExplanation: true,
+          Importance: true,
+          ExamFacts: true,
+          QuickNotes: true,
+          PremiumQuiz: true,
+        },
       });
 
       if (!post) {

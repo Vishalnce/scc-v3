@@ -6,9 +6,9 @@ model User {
   first    String
   last     String
 
-  sessionId String? 
+  sessionId String?
 
-   paymentOrders PaymentOrder[]
+  paymentOrders PaymentOrder[]
   payments      Payment[]
   subscriptions Subscription[]
 }

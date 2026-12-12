@@ -29,6 +29,40 @@ export default function QuizResult({
   onRestart: () => void;
 }) {
   const marksCardRef = useRef<HTMLDivElement | null>(null);
+  const [language, setLanguage] = useState<"english" | "hindi" | "both">("english");
+  const hasHindi = questions.some((question) => question.hindi);
+
+  // Explanation reads its content from the top-level question fields. Create a
+  // result-only display shape so the scoring IDs and selected answers remain
+  // unchanged while the review follows the selected language tab.
+  const resultQuestions = questions.map((question) => {
+    const hindi = question.hindi;
+
+    if (language === "hindi" && hindi) {
+      return {
+        ...question,
+        questionText: hindi.questionText,
+        questionImage: hindi.questionImage,
+        options: hindi.options,
+        solutionText: hindi.solutionText,
+        solution: hindi.solutionText,
+      };
+    }
+
+    if (language === "both" && hindi) {
+      return {
+        ...question,
+        // The English content remains the main result card. Explanation renders
+        // this question's Hindi content as a separate, clearly labelled block.
+        solution: question.solution ?? question.solutionText,
+      };
+    }
+
+    return {
+      ...question,
+      solution: question.solution ?? question.solutionText,
+    };
+  });
 
 useEffect(() => {
   if (marksCardRef.current) {
@@ -49,7 +83,7 @@ useEffect(() => {
 
       <div ref={marksCardRef}>
         <MarksCard
-          questions={questions}
+          questions={resultQuestions}
           answers={answers}
           timeTaken={timeTaken}
           timeLimit={timeLimit}
@@ -60,10 +94,65 @@ useEffect(() => {
 
       {/* Explanation section */}
 
-      <Explanation questions={questions} answers={answers} topic={topic} />
+      {hasHindi && (
+        <div className="mt-8 flex justify-center px-4">
+          <div
+            className="inline-flex rounded-xl border border-[#047077] p-1"
+            role="tablist"
+            aria-label="Result language"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={language === "english"}
+              onClick={() => setLanguage("english")}
+              className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+                language === "english"
+                  ? "bg-[#047077] text-white"
+                  : "text-[#047077] dark:text-[#5fd1d7]"
+              }`}
+            >
+              A English
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={language === "hindi"}
+              onClick={() => setLanguage("hindi")}
+              className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+                language === "hindi"
+                  ? "bg-[#047077] text-white"
+                  : "text-[#047077] dark:text-[#5fd1d7]"
+              }`}
+            >
+              अ हिंदी
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={language === "both"}
+              onClick={() => setLanguage("both")}
+              className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+                language === "both"
+                  ? "bg-[#047077] text-white"
+                  : "text-[#047077] dark:text-[#5fd1d7]"
+              }`}
+            >
+              A / अ Both
+            </button>
+          </div>
+        </div>
+      )}
+
+      <Explanation
+        questions={resultQuestions}
+        answers={answers}
+        topic={topic}
+        language={language}
+      />
 
       {/* Performance by Level */}
-      <LevelWise questions={questions} answers={answers} />
+      <LevelWise questions={resultQuestions} answers={answers} />
 
       <RankCard quizId={quizId} />
 

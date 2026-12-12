@@ -30,6 +30,12 @@ type quiz = {
   level: string;
   createdAt: string;
   updatedAt: string;
+  hindi?: {
+    questionText: string;
+    questionImage: string | null;
+    options: { text?: string; image?: string }[];
+    solutionText: string;
+  };
 };
 
 type mark = {
@@ -45,12 +51,18 @@ export default function QuizTest({
   timeLimit,
   setTimeTaken,
   onFinish,
+  language,
+  onLanguageChange,
+  hasHindi,
 }: {
   questions: any[];
   topic: string;
   timeLimit: number;
   setTimeTaken: (second: number) => void;
   onFinish: (answers: { questionId: string; answer: number | null }[]) => void;
+  language: "english" | "hindi" | "both";
+  onLanguageChange: (language: "english" | "hindi" | "both") => void;
+  hasHindi: boolean;
 }) {
   const [current, setCurrent] = useState(0);
 
@@ -111,6 +123,16 @@ export default function QuizTest({
   answersRef.current = answers; // always have latest answers
   const startTimeRef = useRef<number>(Date.now());
   const q: quiz = questions[current];
+  const displayedQuestion =
+    language === "hindi" && q.hindi
+      ? q.hindi
+      : {
+          questionText: q.questionText,
+          questionImage: q.questionImage,
+          options: q.options,
+          solutionText: q.solutionText,
+        };
+  const hindiQuestion = language === "both" ? q.hindi : undefined;
 
   const handleSelect = (optionIndex: number) => {
     setAnswers((prev) => {
@@ -351,6 +373,56 @@ export default function QuizTest({
               />
             </div>
 
+            {hasHindi && (
+              <div className="flex justify-center px-4 pb-3">
+                <div
+                  className="inline-flex rounded-xl border border-[#047077] p-1"
+                  role="tablist"
+                  aria-label="Question language"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={language === "english"}
+                    onClick={() => onLanguageChange("english")}
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+                      language === "english"
+                        ? "bg-[#047077] text-white"
+                        : "text-[#047077] dark:text-[#5fd1d7]"
+                    }`}
+                  >
+                    A English
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={language === "hindi"}
+                    onClick={() => onLanguageChange("hindi")}
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+                      language === "hindi"
+                        ? "bg-[#047077] text-white"
+                        : "text-[#047077] dark:text-[#5fd1d7]"
+                    }`}
+                  >
+                    अ हिन्दी
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={language === "both"}
+                    onClick={() => onLanguageChange("both")}
+                    className={`rounded-lg px-3 py-1.5 text-sm font-semibold ${
+                      language === "both"
+                        ? "bg-[#047077] text-white"
+                        : "text-[#047077] dark:text-[#5fd1d7]"
+                    }`}
+                  >
+                    A / अ Both
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* question div and nav */}
 
             <div className="flex flex-col justify-start items-center  max-sm:w-full     rounded-2xl max-sm:pb-4">
@@ -394,20 +466,41 @@ export default function QuizTest({
                     <p className={`font-bold dark:text-white  w-full `}>
                       {" "}
                       <span className="text-lg"> Question {current + 1}: </span>
-                      {q.questionText}
+                      {displayedQuestion.questionText}
                     </p>
 
                     {/* image have to fixed size */}
-                    {q.questionImage ? (
+                    {displayedQuestion.questionImage ? (
                       <div className="relative   max-sm:w-full aspect-[16/9]  ">
                         <Image
-                          src={q.questionImage.toString()}
+                          src={displayedQuestion.questionImage.toString()}
                           alt="question image"
                           fill
                           className="object-contain"
                         />
                       </div>
                     ) : null}
+
+                    {hindiQuestion && (
+                      <div className="w-full rounded-lg border border-[#047077]/25 bg-[#f0fbfb] p-3 dark:bg-[#1f3435]">
+                        <p className="font-semibold text-[#047077] dark:text-[#7ee2e6]">
+                          हिन्दी
+                        </p>
+                        <p className="mt-1 font-medium dark:text-white">
+                          {hindiQuestion.questionText}
+                        </p>
+                        {hindiQuestion.questionImage && (
+                          <div className="relative mt-2 aspect-[16/9] w-full">
+                            <Image
+                              src={hindiQuestion.questionImage.toString()}
+                              alt="Hindi question image"
+                              fill
+                              className="object-contain"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
                   </div>
 
                   {/* option */}
@@ -419,14 +512,15 @@ export default function QuizTest({
 
                   <div className="flex flex-row justify-between items-stretch  w-full px-4 ">
                     <div
-                      className={`max-sm:py-2 max-sm:w-full   mx-auto gap-6 w-full  py-4 ${q.options[0]?.image ? "flex flex-wrap max-md:flex-col  justify-between " : "grid grid-cols-1  max-sm:grid-cols-1"}`}
+                      className={`max-sm:py-2 max-sm:w-full   mx-auto gap-6 w-full  py-4 ${displayedQuestion.options[0]?.image ? "flex flex-wrap max-md:flex-col  justify-between " : "grid grid-cols-1  max-sm:grid-cols-1"}`}
                     >
-                      {q.options.map(
+                      {displayedQuestion.options.map(
                         (
                           opt: { text?: string; image?: string },
                           idx: number,
                         ) => {
                           const selected = answers[current].answer === idx;
+                          const hindiOption = hindiQuestion?.options[idx];
                           const hasText = !!opt.text;
                           const hasImage = !!opt.image;
                           const hasBoth = hasText && hasImage;
@@ -443,6 +537,11 @@ export default function QuizTest({
                                 <p className="text-my-text-color max-lg:text-sm font-medium ">
                                   {opt.text}
                                 </p>
+                                {hindiOption?.text && (
+                                  <p className="text-sm text-gray-600 dark:text-gray-300">
+                                    {hindiOption.text}
+                                  </p>
+                                )}
 
                                 {/* IMAGE BELOW */}
                                 <div className="relative w-full aspect-[16/9]">
@@ -457,6 +556,20 @@ export default function QuizTest({
                                     }`}
                                   />
                                 </div>
+                                {hindiOption?.image && (
+                                  <div className="relative w-full aspect-[16/9]">
+                                    <Image
+                                      src={hindiOption.image.toString()}
+                                      alt="Hindi option"
+                                      fill
+                                      className={`object-contain ${
+                                        selected
+                                          ? "border-4 border-[#6C6C6C] dark:border-white"
+                                          : ""
+                                      }`}
+                                    />
+                                  </div>
+                                )}
                               </div>
                             );
                           }
@@ -469,11 +582,32 @@ export default function QuizTest({
                                 onClick={() => handleSelect(idx)}
                                 className={`px-3 py-3 shadow-[0_0_9px_rgba(0,0,0,0.2)] rounded-xl flex flex-row justify-between ${selected ? " border-[#24B3CB] border-2" : ""} `}
                               >
-                                <p
-                                  className={` max-lg:text-sm ${selected ? "text-[#24B3CB]" : " text-my-text-color"}`}
-                                >
-                                  {opt.text}
-                                </p>
+                                <div>
+                                  <p
+                                    className={`max-lg:text-sm ${selected ? "text-[#24B3CB]" : "text-my-text-color"}`}
+                                  >
+                                    {opt.text}
+                                  </p>
+                                  {hindiOption?.text && (
+                                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-300">
+                                      {hindiOption.text}
+                                    </p>
+                                  )}
+                                  {hindiOption?.image && (
+                                    <div className="relative mt-2 aspect-[16/9] w-full">
+                                      <Image
+                                        src={hindiOption.image.toString()}
+                                        alt="Hindi option"
+                                        fill
+                                        className={`object-contain ${
+                                          selected
+                                            ? "border-4 border-[#6C6C6C] dark:border-white"
+                                            : ""
+                                        }`}
+                                      />
+                                    </div>
+                                  )}
+                                </div>
 
                                 <div className="my-auto">
                                   <FaRegCircle
@@ -494,18 +628,39 @@ export default function QuizTest({
                             <div
                               key={idx}
                               onClick={() => handleSelect(idx)}
-                              className="relative max-w-[400px] w-[40%] max-md:w-full  aspect-[16/9] hover:cursor-pointer"
+                              className="flex max-w-[400px] w-[40%] flex-col gap-2 max-md:w-full hover:cursor-pointer"
                             >
-                              <Image
-                                src={(opt.image ?? "").toString()}
-                                alt="question image"
-                                fill
-                                className={`object-contain ${
-                                  selected
-                                    ? "border-4 border-[#6C6C6C] dark:border-white"
-                                    : ""
-                                }`}
-                              />
+                              <div className="relative aspect-[16/9] w-full">
+                                <Image
+                                  src={(opt.image ?? "").toString()}
+                                  alt="option"
+                                  fill
+                                  className={`object-contain ${
+                                    selected
+                                      ? "border-4 border-[#6C6C6C] dark:border-white"
+                                      : ""
+                                  }`}
+                                />
+                              </div>
+                              {hindiOption?.text && (
+                                <p className="text-sm text-gray-600 dark:text-gray-300">
+                                  {hindiOption.text}
+                                </p>
+                              )}
+                              {hindiOption?.image && (
+                                <div className="relative aspect-[16/9] w-full">
+                                  <Image
+                                    src={hindiOption.image.toString()}
+                                    alt="Hindi option"
+                                    fill
+                                    className={`object-contain ${
+                                      selected
+                                        ? "border-4 border-[#6C6C6C] dark:border-white"
+                                        : ""
+                                    }`}
+                                  />
+                                </div>
+                              )}
                             </div>
                           );
                         },

@@ -1,9 +1,13 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import ImageUpload from "@/Components/admin/common-component/quiz-question/ImageUpload";
 import Editor from "@/Components/admin/editor-page";
+import {
+  deleteRemovedImageUrls,
+  extractImageUrls,
+} from "@/Components/admin/utils/editorImageCleanup";
 
 type Props = {
   id: number | null;
@@ -51,6 +55,16 @@ const isEmpty = (content: Content) =>
   !content.solution.trim() &&
   content.options.every((option) => !option.text.trim() && !option.image);
 
+const getContentImageUrls = (content: Content | null): string[] => {
+  if (!content) return [];
+
+  return [
+    content.questionImage,
+    ...content.options.map((option) => option.image),
+    ...extractImageUrls(content.solution),
+  ].filter((url): url is string => Boolean(url));
+};
+
 export default function QuestionForm({
   id,
   apiPath,
@@ -58,6 +72,13 @@ export default function QuestionForm({
   quesId,
   setQuesId,
 }: Props) {
+  // This is the question version loaded from the API. It lets us find images
+  // that were removed from either the English or Hindi content before an edit.
+  const savedQuestionRef = useRef<{
+    english: Content;
+    hindi: Content | null;
+  }>({ english: emptyContent(), hindi: null });
+
   const {
     register,
     handleSubmit,
@@ -71,24 +92,45 @@ export default function QuestionForm({
 
   useEffect(() => {
     if (!quesId) {
+      savedQuestionRef.current = { english: emptyContent(), hindi: null };
       reset(emptyValues());
       return;
     }
 
     fetch(`${apiPath}?quesId=${encodeURIComponent(quesId)}`)
       .then((response) => response.json())
-      .then((question) =>
+      .then((question) => {
+        const english = question.english || emptyContent();
+        const hindi = question.hindi || null;
+
+        savedQuestionRef.current = { english, hindi };
         reset({
-          english: question.english || emptyContent(),
-          hindi: question.hindi || emptyContent(),
+          english,
+          hindi: hindi || emptyContent(),
           correctOption: question.correctOption ?? 1,
           marksPositive: Number(question.marksPositive ?? 1),
           marksNegative: Number(question.marksNegative ?? 0),
           level: question.level || "EASY",
-        }),
-      )
+        });
+      })
       .catch(console.error);
   }, [apiPath, quesId, reset]);
+
+  // Works across both language sections, including question, option, and
+  // embedded solution-editor images. Only URLs removed from the saved question
+  // are sent to Cloudflare for deletion.
+  const deleteRemovedImages = async (nextEnglish: Content, nextHindi: Content | null) => {
+    const previousImageUrls = [
+      ...getContentImageUrls(savedQuestionRef.current.english),
+      ...getContentImageUrls(savedQuestionRef.current.hindi),
+    ];
+    const nextImageUrls = [
+      ...getContentImageUrls(nextEnglish),
+      ...getContentImageUrls(nextHindi),
+    ];
+
+    await deleteRemovedImageUrls(previousImageUrls, nextImageUrls);
+  };
 
   const saveQuestion = async (values: Values) => {
     if (!id) return alert("Save the quiz before adding a question.");
@@ -108,6 +150,8 @@ export default function QuestionForm({
     console.log("Response:", response);
 
     if (!response.ok) return alert("Could not save the question.");
+    await deleteRemovedImages(data.english, data.hindi);
+    savedQuestionRef.current = { english: data.english, hindi: data.hindi };
     reset(emptyValues());
     setQuesId(null);
     onSuccess();

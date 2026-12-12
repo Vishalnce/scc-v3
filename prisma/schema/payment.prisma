@@ -28,53 +28,51 @@ enum PaymentProvider {
 }
 
 model PaymentOrder {
-  id                String      @id @default(uuid())
-  userId            String
-  user              User        @relation(fields: [userId], references: [id], onDelete: Restrict)
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  planCode          PlanCode
-  amount            Int         // paise: ₹49 = 4900
-  currency          String      @default("INR")
+  planCode PlanCode
+  amount   Int // paise: ₹49 = 4900
+  currency String   @default("INR")
 
-  razorpayOrderId   String      @unique
-  receipt           String      @unique
-  status            OrderStatus @default(CREATED)
+  razorpayOrderId String      @unique
+  receipt         String      @unique
+  status          OrderStatus @default(CREATED)
 
-  payments          Payment[]
-  createdAt         DateTime    @default(now())
-  updatedAt         DateTime    @updatedAt
+  payments  Payment[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
   @@index([userId, status])
   @@index([createdAt])
-
- 
 }
 
 model Payment {
-  id                String        @id @default(uuid())
-  userId            String
-  orderId           String
+  id      String @id @default(uuid())
+  userId  String
+  orderId String
 
-  user              User          @relation(fields: [userId], references: [id], onDelete: Restrict)
-  order             PaymentOrder  @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  user  User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  order PaymentOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
 
-  provider          PaymentProvider @default(RAZORPAY)
-  status            PaymentStatus   @default(CREATED)
+  provider PaymentProvider @default(RAZORPAY)
+  status   PaymentStatus   @default(CREATED)
 
-  razorpayPaymentId String?       @unique
+  razorpayPaymentId String? @unique
   razorpayOrderId   String
-  method            String?       // upi, card, netbanking, wallet
+  method            String? // upi, card, netbanking, wallet
   amount            Int
-  currency          String        @default("INR")
+  currency          String  @default("INR")
 
-  verifiedAt        DateTime?
-  capturedAt        DateTime?
-  refundedAt        DateTime?
-  failureCode       String?
-  failureReason     String?
+  verifiedAt    DateTime?
+  capturedAt    DateTime?
+  refundedAt    DateTime?
+  failureCode   String?
+  failureReason String?
 
-  createdAt         DateTime      @default(now())
-  updatedAt         DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId, status])
   @@index([orderId])
@@ -82,18 +80,18 @@ model Payment {
 }
 
 model Subscription {
-  id          String    @id @default(uuid())
-  userId      String
-  user        User      @relation(fields: [userId], references: [id], onDelete: Restrict)
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  planCode    PlanCode
-  active      Boolean   @default(true)
-  startsAt    DateTime
-  endsAt      DateTime
+  planCode PlanCode
+  active   Boolean  @default(true)
+  startsAt DateTime
+  endsAt   DateTime
 
-  paymentId   String?   @unique
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  paymentId String?  @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@index([userId, active, endsAt])
 }

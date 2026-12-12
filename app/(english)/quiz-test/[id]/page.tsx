@@ -92,6 +92,8 @@ export default async function page({
         timeLimit={res.timeLimit}
         topic={res.topic}
         subject={res.subject}
+        apiPath="/api/en/question/client"
+        idParam="quizId"
       />
 
       <CommentWrapper parentId={Number(id)} parentType="quizId" />

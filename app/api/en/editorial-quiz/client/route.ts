@@ -1,11 +1,13 @@
-import { NextRequest,NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import db from "@/lib/db"
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
 
-    const postIdParam = searchParams.get("postId");
+    // `parentId` keeps this endpoint compatible with the shared quiz UI used
+    // by the editorial tabs; `postId` is retained for existing callers.
+    const postIdParam = searchParams.get("parentId") ?? searchParams.get("postId");
 
 
     if (postIdParam) {

@@ -1,18 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 
 import db from "@/lib/db";
+
 import { requireAdmin } from "@/lib/adminCheck";
 
 // GET handler: Fetch all posts or a single post by `slug`
 export async function GET(req: NextRequest) {
   try {
     await requireAdmin();
+
     const url = new URL(req.url);
     const slug = url.searchParams.get("slug");
 
     if (slug) {
       const post = await db.editorial.findUnique({
         where: { slug },
+        include: {
+          editorialQuizzes: true,
+          DetailedExplanation: true,
+          Importance: true,
+          ExamFacts: true,
+          QuickNotes: true,
+          PremiumQuiz: true,
+        },
       });
 
       if (!post) {
@@ -40,11 +50,14 @@ export async function GET(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   try {
     await requireAdmin();
+
     const body = await req.json();
 
+    const { id, ...data } = body;
+
     const updated = await db.editorial.update({
-      where: { slug: body.slug },
-      data: body,
+      where: { id },
+      data,
     });
 
     return NextResponse.json({ success: true, post: updated });
@@ -74,17 +87,11 @@ export async function POST(req: NextRequest) {
       toc,
       timeToRead,
       timeLimit,
+      timeLimitPremium,
     } = body;
 
-    if (!title || !slug) {
-      return NextResponse.json(
-        { error: "Title and slug are required" },
-        { status: 400 }
-      );
-    }
-
     const result = await db.$transaction(async (tx) => {
-      // 1. create editorial
+      // 1. Create current affair
       const post = await tx.editorial.create({
         data: {
           title,
@@ -98,16 +105,17 @@ export async function POST(req: NextRequest) {
           editorHtml,
           timeToRead,
           timeLimit,
+          timeLimitPremium,
           toc,
         },
       });
 
-      // 2. create notification
+      // 2. Create notification
       await tx.notification.create({
         data: {
-          title: `New Editorial: ${title}`,
-          path: `/editorial/${slug}`,
-          type: "EDITORIAL",
+          title: `New Current Affair: ${title}`, // optional but better UX
+          path: `/current-affairs-page/${slug}`, // ✅ fixed typo
+          type: "CURRENT_AFFAIR",
           entityId: post.id,
         },
       });
@@ -117,10 +125,17 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, post: result });
 
-  } catch (error: any) {
-    console.error("POST error:", error);
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Internal Server Error";
+    const errorCode =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined;
 
-    if (error.code === "P2002") {
+    console.error("POST error:", errorMessage);
+
+    // Optional: handle unique slug error
+    if (errorCode === "P2002") {
       return NextResponse.json(
         { error: "Slug already exists" },
         { status: 400 }
@@ -128,7 +143,7 @@ export async function POST(req: NextRequest) {
     }
 
     return NextResponse.json(
-      { error: "Internal Server Error" },
+      { error: errorMessage },
       { status: 500 }
     );
   }
@@ -138,7 +153,7 @@ export async function POST(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    await requireAdmin();
+    await requireAdmin(); //
 
     const url = new URL(req.url);
     const slug = url.searchParams.get("slug");
@@ -148,24 +163,24 @@ export async function DELETE(req: NextRequest) {
     }
 
     const result = await db.$transaction(async (tx) => {
-      // 1. find editorial
+      // 1. find post
       const post = await tx.editorial.findUnique({
         where: { slug },
       });
 
       if (!post) {
-        throw new Error("NOT_FOUND");
+        throw new Error("Not found");
       }
 
       // 2. delete notifications
       await tx.notification.deleteMany({
         where: {
-          type: "EDITORIAL",
+          type: "CURRENT_AFFAIR",
           entityId: post.id,
         },
       });
 
-      // 3. delete editorial
+      // 3. delete post
       return tx.editorial.delete({
         where: { slug },
       });
@@ -173,9 +188,11 @@ export async function DELETE(req: NextRequest) {
 
     return NextResponse.json({ success: true, post: result });
 
-  } catch (error: any) {
-    if (error.message === "NOT_FOUND") {
-      return NextResponse.json({ error: "Editorial not found" }, { status: 404 });
+  } catch (error: unknown) {
+    const errorMessage = error instanceof Error ? error.message : "Internal Server Error";
+
+    if (errorMessage === "Not found") {
+      return NextResponse.json({ error: "Not Found" }, { status: 404 });
     }
 
     console.error("DELETE error:", error);

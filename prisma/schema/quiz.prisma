@@ -16,22 +16,22 @@ model Quiz {
 }
 
 model Question {
-  id            String        @id @default(uuid())
-  quizId        Int
+  id     String @id @default(uuid())
+  quizId Int
 
   // Language-specific content
-  english       Json
-  hindi         Json?
+  english Json
+  hindi   Json?
 
   // Evaluation
   correctOption Int
-  marksPositive Decimal       @db.Decimal(5,2)
+  marksPositive Decimal       @db.Decimal(5, 2)
   marksNegative Decimal       @db.Decimal(6, 3)
   level         QuestionLevel
 
   // Metadata
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   // Relations
   quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
@@ -44,7 +44,6 @@ enum QuestionLevel {
   MEDIUM
   HARD
 }
-
 
 model ComprehensionPassage {
   id          Int                     @id @default(autoincrement())

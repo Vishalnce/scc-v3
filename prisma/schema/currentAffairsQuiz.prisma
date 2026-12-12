@@ -1,0 +1,66 @@
+model CurrentAffairsQuizManager {
+  id    Int    @id @unique @default(autoincrement())
+  title String
+  slug  String @unique
+
+  alt         String
+  topic       String
+  summary     String
+  keywords    String
+  description String
+
+  timeLimitBasic   Int
+  timeLimitPremium Int
+  createdAt        DateTime @default(now())
+
+  basicQuizzes   CurrentAffairsQuizBasic[]
+  premiumQuizzes CurrentAffairsQuizPremium[]
+}
+
+model CurrentAffairsQuizBasic {
+  id                          String @id @default(uuid())
+  currentAffairsQuizManagerId Int
+
+  // Language-specific content
+  english Json
+  hindi   Json?
+
+  // Evaluation
+  correctOption Int
+  marksPositive Decimal       @db.Decimal(5, 2)
+  marksNegative Decimal       @db.Decimal(5, 2)
+  level         QuestionLevel
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  currentAffairsQuizManager CurrentAffairsQuizManager @relation(fields: [currentAffairsQuizManagerId], references: [id], onDelete: Cascade)
+
+  @@index([currentAffairsQuizManagerId])
+}
+
+model CurrentAffairsQuizPremium {
+  id                          String @id @default(uuid())
+  currentAffairsQuizManagerId Int
+
+  // Language-specific content
+  english Json
+  hindi   Json?
+
+  // Evaluation
+  correctOption Int
+  marksPositive Decimal       @db.Decimal(5, 2)
+  marksNegative Decimal       @db.Decimal(5, 2)
+  level         QuestionLevel
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  currentAffairsQuizManager CurrentAffairsQuizManager @relation(fields: [currentAffairsQuizManagerId], references: [id], onDelete: Cascade)
+
+  @@index([currentAffairsQuizManagerId])
+}

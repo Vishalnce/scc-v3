@@ -11,6 +11,9 @@ type IntroProps = {
   subject: string;
   timeLimt: number;
   noOfQuestion: number;
+  language: "english" | "hindi" | "both";
+  onLanguageChange: (language: "english" | "hindi" | "both") => void;
+  hasHindi: boolean;
 };
 
 export default function QuizIntro({
@@ -18,6 +21,9 @@ export default function QuizIntro({
   subject,
   timeLimt,
   noOfQuestion,
+  language,
+  onLanguageChange,
+  hasHindi,
 }: IntroProps) {
 
 const handleShare = async () => {
@@ -220,6 +226,56 @@ const handleShare = async () => {
 
 
         {/* Buttons */}
+        {hasHindi && (
+          <div className="mt-7 flex justify-center">
+            <div
+              className="inline-flex rounded-xl border border-[#047077] p-1"
+              role="tablist"
+              aria-label="Quiz language"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={language === "english"}
+                onClick={() => onLanguageChange("english")}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                  language === "english"
+                    ? "bg-[#047077] text-white"
+                    : "text-[#047077] dark:text-[#5fd1d7]"
+                }`}
+              >
+                A English
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={language === "hindi"}
+                onClick={() => onLanguageChange("hindi")}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                  language === "hindi"
+                    ? "bg-[#047077] text-white"
+                    : "text-[#047077] dark:text-[#5fd1d7]"
+                }`}
+              >
+                अ हिन्दी
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={language === "both"}
+                onClick={() => onLanguageChange("both")}
+                className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${
+                  language === "both"
+                    ? "bg-[#047077] text-white"
+                    : "text-[#047077] dark:text-[#5fd1d7]"
+                }`}
+              >
+                A / अ Both
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="w-full flex flex-row items-center justify-between gap-4 pt-7">
 
           <button

@@ -10,15 +10,22 @@ type Props = {
   questions: any;
   answers: any;
   topic: string;
+  language?: "english" | "hindi" | "both";
 };
 
-export default function Explanation({ questions, answers, topic }: Props) {
+export default function Explanation({
+  questions,
+  answers,
+  topic,
+  language = "english",
+}: Props) {
   const [current, setCurrent] = useState(0);
 
   const q = questions[current];
   const userAnswerObj = answers.find((a: any) => a.questionId === q.id);
   const userAnswerIndex = userAnswerObj?.answer; // 0-based from answers
   const correctAnswerIndex = q.correctOption - 1; // normalize to 0-based
+  const hindiQuestion = language === "both" ? q.hindi : null;
 
   // Marks and status for current question
   let marksEarned = 0;
@@ -233,6 +240,27 @@ export default function Explanation({ questions, answers, topic }: Props) {
                     />
                   </div>
                 )}
+
+                {hindiQuestion && (
+                  <div className="mt-4 rounded-xl border border-[#047077]/25 bg-[#f0fbfb] p-4 dark:bg-[#1f3435]">
+                    <p className="mb-2 text-sm font-bold text-[#047077] dark:text-[#7ee2e6]">
+                      हिंदी
+                    </p>
+                    <p className="font-bold dark:text-white">
+                      प्रश्न {current + 1}: {hindiQuestion.questionText}
+                    </p>
+                    {hindiQuestion.questionImage && (
+                      <div className="relative mt-2 aspect-[16/9]">
+                        <Image
+                          src={hindiQuestion.questionImage.toString()}
+                          alt="Hindi question"
+                          fill
+                          className="object-contain"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               <p className=" px-4 text-xl dark:text-white"> Options:- </p>
 
@@ -323,6 +351,41 @@ export default function Explanation({ questions, answers, topic }: Props) {
                     );
                   })}
                 </div>
+
+                {hindiQuestion && (
+                  <div className="mt-6 rounded-xl border border-[#047077]/25 bg-[#f0fbfb] p-4 dark:bg-[#1f3435]">
+                    <p className="mb-3 font-semibold text-[#047077] dark:text-[#7ee2e6]">
+                      हिंदी विकल्प
+                    </p>
+                    <div className="grid grid-cols-1 gap-3">
+                      {hindiQuestion.options.map((option: any, index: number) => {
+                        const isCorrect = correctAnswerIndex === index;
+                        const isUser = userAnswerIndex === index;
+                        const statusClass = isCorrect
+                          ? "border-4 border-[#2CBB01] bg-[#2CBB0126]"
+                          : isUser
+                            ? "border-4 border-[#FF0000] bg-[#FF000026]"
+                            : "border border-slate-200 dark:border-slate-600";
+
+                        return (
+                          <div key={index} className={`rounded-xl p-3 ${statusClass}`}>
+                            {option.text && <p className="dark:text-white">{option.text}</p>}
+                            {option.image && (
+                              <div className="relative mt-2 aspect-[16/9]">
+                                <Image
+                                  src={option.image.toString()}
+                                  alt={`Hindi option ${index + 1}`}
+                                  fill
+                                  className="object-contain"
+                                />
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -426,6 +489,17 @@ export default function Explanation({ questions, answers, topic }: Props) {
   "
   dangerouslySetInnerHTML={{ __html: q.solution }}
 />
+          {hindiQuestion?.solutionText && (
+            <div className="mt-6 border-t border-[#047077]/25 pt-4">
+              <p className="mb-2 font-semibold text-[#047077] dark:text-[#7ee2e6]">
+                हिंदी व्याख्या
+              </p>
+              <div
+                className="prose max-w-none dark:prose-invert [&_img]:max-w-full [&_img]:h-auto"
+                dangerouslySetInnerHTML={{ __html: hindiQuestion.solutionText }}
+              />
+            </div>
+          )}
         </div>
       </div>
 

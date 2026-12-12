@@ -9,6 +9,8 @@ import { FaRegCalendarMinus } from "react-icons/fa6";
 import { CiClock2 } from "react-icons/ci";
 import { SlCalender } from "react-icons/sl";
 import { GoChevronRight } from "react-icons/go";
+import db from "@/lib/db";
+import QuizDashboardList from "@/Components/client/current-affairs-quiz/QuizDashboardList";
 
 type Post = {
   id: number;
@@ -26,33 +28,24 @@ type Post = {
   timeToRead: string;
 };
 
-async function fetchPosts(
-  page: number = 1,
-  limit: number = 10,
-  topic?: string,
-  date?: string,
-): Promise<{ posts: Post[]; totalCount: number }> {
-  const params = new URLSearchParams({
-    page: String(page),
-    limit: String(limit),
-  });
-
-  if (topic) params.append("topic", topic);
-  if (date) params.append("date", date);
-
-  const res = await fetch(
-    `${process.env.NEXT_PUBLIC_SITE_URL}/api/en/current-affairs-quiz/client?${params.toString()}`,
-    {
-      cache: "no-store",
-    },
-  );
-
-  if (!res.ok) {
-    throw new Error("Failed to fetch posts");
-  }
-
-  return res.json();
-}
+const quizTopics = [
+  "National Affairs",
+  "Polity & Governance",
+  "International Affairs",
+  "Economy & Banking",
+  "Business & Finance",
+  "Defence & Security",
+  "Science & Technology",
+  "AI & Space",
+  "Environment & Geography",
+  "History & Culture",
+  "Awards & Personalities",
+  "Books & Events",
+  "Sports",
+  "Agriculture & Energy",
+  "Infrastructure & Schemes",
+  "Miscellaneous",
+];
 
 export default async function Page({
   searchParams,
@@ -62,6 +55,7 @@ export default async function Page({
     topic?: string;
     date?: string;
     limit?: string;
+    mode?: "basic" | "premium";
   }>;
 }) {
   const params = await searchParams;
@@ -69,18 +63,11 @@ export default async function Page({
   const topic = params.topic;
   const date = params.date;
   const limit = Number(params.limit) || 10;
+  const mode = params.mode === "premium" ? "premium" : "basic";
 
   let posts: Post[] = [];
   let totalCount = 0;
   let fetchError = false;
-
-  try {
-    const data = await fetchPosts(page, limit, topic, date);
-    posts = data.posts;
-    totalCount = data.totalCount;
-  } catch (error) {
-    fetchError = true;
-  }
 
   const totalPages = Math.ceil(totalCount / limit);
   const session = await getServerSession(NEXT_AUTH);
@@ -100,6 +87,27 @@ export default async function Page({
     },
   ];
 
+  // A quiz manager can contain both free (basic) and premium questions.
+  // Only show managers that have questions for the selected quiz type.
+  const quizManagers = await db.currentAffairsQuizManager.findMany({
+    where: topic ? { topic } : undefined,
+    orderBy: { createdAt: "desc" },
+    include: {
+      _count: {
+        select: {
+          basicQuizzes: true,
+          premiumQuizzes: true,
+        },
+      },
+    },
+  });
+
+  const filteredQuizzes = quizManagers.filter((quiz) =>
+    mode === "basic"
+      ? quiz._count.basicQuizzes > 0
+      : quiz._count.premiumQuizzes > 0,
+  );
+
   return (
     <>
       {/* Header */}
@@ -115,10 +123,10 @@ export default async function Page({
             </p>
           </h1>
           <p className="mt-1 text-lg max-md:text-sm text-my-text-color text-center">
-            Stay Ahead with Daily Quiz {" "}
+            Stay Ahead with Daily Quiz{" "}
             <span className="max-md:hidden">
               {" "}
-             for SSC CGL General Awareness!
+              for SSC CGL General Awareness!
             </span>
           </p>
         </div>
@@ -126,14 +134,14 @@ export default async function Page({
 
       <div className="dark:bg-[#191919]">
         {/* Filter + Alert */}
-        <div className="flex dark:bg-[#191919] flex-row justify-between items-center mx-auto w-[90%] pt-2">
+        {/* <div className="flex dark:bg-[#191919] flex-row justify-between items-center mx-auto w-[90%] pt-2">
           <CurrentAffairsFilter />
           <div className="max-md:hidden">
             <p className="bg-[image:var(--color-my-yellow-alert)] dark:text-black max-lg:text-sm px-4 py-2 rounded-4xl text-center">
               New Current Affairs Just Dropped!
             </p>
           </div>
-        </div>
+        </div> */}
 
         {/* Admin Button */}
         {session?.user?.role === "ADMIN" ? (
@@ -150,114 +158,105 @@ export default async function Page({
 
         {/* Posts */}
 
-        <div className="flex flex-wrap justify-between w-[90%] mx-auto gap-9">
-          {posts.map((post: any, index: number) => {
-            const color = colors[index % colors.length];
+        {/* Write code here */}
+        <section className="mx-auto w-[90%] max-w-[1400px] py-6">
+          {/* Free and premium quiz selectors */}
+          <div className="grid gap-4 md:grid-cols-2">
+            <Link
+              href={{
+                pathname: "/current-affairs-quiz",
+                query: { mode: "basic" },
+              }}
+              className={`flex items-center gap-4 rounded-xl border-2 bg-white px-5 py-4 shadow-sm transition dark:bg-[#242424] ${
+                mode === "basic"
+                  ? "border-[#007076]"
+                  : "border-transparent hover:border-[#007076]/40"
+              }`}
+            >
+              <span className="text-3xl" aria-hidden="true">
+                📖
+              </span>
+              <span>
+                <span className="flex items-center gap-2 text-lg font-bold dark:text-white">
+                  Free Quiz
+                  <span className="rounded bg-[#d9f4f4] px-2 py-0.5 text-xs text-[#007076]">
+                    FREE
+                  </span>
+                </span>
+                <span className="text-sm text-my-text-color">
+                  Topic-wise practice, basic quizzes and instant scores.
+                </span>
+              </span>
+              <span
+                className={`ml-auto h-5 w-5 rounded-full border-2 ${mode === "basic" ? "border-[#007076] bg-[#007076] ring-2 ring-white" : "border-gray-300"}`}
+              />
+            </Link>
 
-            return (
-              <div
-                key={post.id}
-                className="flex flex-col w-full md:w-[30%] rounded-2xl bg-white dark:bg-[#242424]
-          shadow-[0_0_6px_rgba(0,0,0,0.2)] dark:shadow-[0_0_8px_rgba(0,0,0,0.5)]
-          hover:-translate-y-2 hover:shadow-[0_10px_25px_rgba(0,0,0,0.15)]
-          dark:hover:shadow-[0_10px_25px_rgba(0,0,0,0.45)]
-          transition-all duration-300 ease-out"
+            <Link
+              href={{
+                pathname: "/current-affairs-quiz",
+                query: { mode: "premium" },
+              }}
+              className={`flex items-center gap-4 rounded-xl border-2 bg-white px-5 py-4 shadow-sm transition dark:bg-[#242424] ${
+                mode === "premium"
+                  ? "border-[#e4b300]"
+                  : "border-transparent hover:border-[#e4b300]/40"
+              }`}
+            >
+              <span className="text-3xl" aria-hidden="true">
+                👑
+              </span>
+              <span>
+                <span className="flex items-center gap-2 text-lg font-bold dark:text-white">
+                  Premium Quiz
+                  <span className="rounded bg-[#fff1a8] px-2 py-0.5 text-xs text-[#806300]">
+                    PRO
+                  </span>
+                </span>
+                <span className="text-sm text-my-text-color">
+                  Advanced practice, mock tests and detailed report cards.
+                </span>
+              </span>
+              <span
+                className={`ml-auto h-5 w-5 rounded-full border-2 ${mode === "premium" ? "border-[#e4b300] bg-[#e4b300] ring-2 ring-white" : "border-gray-300"}`}
+              />
+            </Link>
+          </div>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-[230px_1fr]">
+            {/* Left filter: All is selected until a topic is chosen. */}
+            <aside className="rounded-xl bg-white p-3 shadow-sm dark:bg-[#242424]">
+              <p className="px-3 pb-2 text-sm font-semibold text-gray-500">
+                FILTER BY TOPIC
+              </p>
+              <Link
+                href={{ pathname: "/current-affairs-quiz", query: { mode } }}
+                className={`block rounded-lg px-3 py-2 text-sm font-semibold transition ${!topic ? "bg-[#007076] text-white" : "text-gray-700 hover:bg-[#e6f5f5] dark:text-gray-200"}`}
               >
-                {/* Header */}
-                <div
-                  className={`flex flex-col items-start ${color.bg} dark:bg-[#303030]
-            px-6 md:px-8 pt-4 rounded-t-2xl min-h-[110px]`}
+                All Quizzes
+              </Link>
+              {/* // List of topics */}
+              {quizTopics.map((item) => (
+                <Link
+                  key={item}
+                  href={{
+                    pathname: "/current-affairs-quiz",
+                    query: { mode, topic: item },
+                  }}
+                  className={`mt-1 block rounded-lg px-3 py-2 text-sm transition ${topic === item ? "bg-[#007076] text-white" : "text-gray-700 hover:bg-[#e6f5f5] dark:text-gray-200"}`}
                 >
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p
-                      className="bg-[#FFFFFF80] dark:bg-[#ffffff15] text-xs md:text-sm
-              px-3 rounded-full py-1 inline-block capitalize
-              text-gray-800 dark:text-gray-200 whitespace-nowrap"
-                    >
-                      {post.topic}
-                    </p>
+                  {item}
+                </Link>
+              ))}
+            </aside>
+            {/* Main content */}
+            <div>
+              <QuizDashboardList mode={mode} />
+            </div>
+          </div>
 
-                    
-                  </div>
-
-                  <p
-                    className="text-lg font-bold py-4 line-clamp-2
-            text-gray-900 dark:text-white"
-                  >
-                    {post.title}
-                  </p>
-                </div>
-
-                {/* Footer */}
-                <div
-                  className="flex flex-row flex-wrap items-center gap-4 relative
-          bg-white dark:bg-[#242424] py-5 px-6 md:px-8 rounded-b-2xl"
-                >
-                  {/* Date */}
-                  <div className="flex items-center gap-2 text-my-text-color dark:text-gray-300">
-                    <SlCalender />
-                    <p>
-                      <span className="md:hidden">
-                        {new Date(post.createdAt).toLocaleDateString("en-US", {
-                          month: "short",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </span>
-
-                      <span className="hidden md:inline">
-                        {new Date(post.createdAt).toLocaleDateString("en-US", {
-                          month: "long",
-                          day: "numeric",
-                          year: "numeric",
-                        })}
-                      </span>
-                    </p>
-                  </div>
-
-                  {/* Time limit */}
-                  <div
-                    className="flex items-center gap-1 whitespace-nowrap
-            text-my-text-color dark:text-gray-300"
-                  >
-                    <CiClock2 />
-                    <p>{Math.ceil(post.timeLimit)} Min</p>
-                  </div>
-
-                  {/* Floating arrow */}
-                  <Link
-                    href={{
-                      pathname: `/current-affairs-quiz-test/${post.id}`,
-                     
-                    }}
-                    aria-label={`Start quiz: ${post.title}`}
-                    className="absolute -top-5 right-6 md:right-8 p-2
-              bg-white dark:bg-[#303030]
-              shadow-[0_0_6px_rgba(0,0,0,0.2)]
-              dark:shadow-[0_0_6px_rgba(0,0,0,0.6)]
-              rounded-full"
-                  >
-                    <GoChevronRight
-                      className={`my-auto size-6 ${color.icon}`}
-                    />
-                  </Link>
-                </div>
-
-                {/* Admin controls */}
-                {session?.user?.role === "ADMIN" && (
-                  <div
-                    className="flex flex-row items-center justify-around
-            py-3 border-t border-gray-100 dark:border-gray-700
-            max-md:hidden"
-                  >
-                    <EditButton id={post.id} />
-                    <DeleteButton id={post.id} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+      
+        </section>
 
         {/* Pagination */}
         <div className="flex justify-center items-center gap-4 pt-6 pb-8">

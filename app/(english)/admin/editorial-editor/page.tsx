@@ -1,7 +1,6 @@
 
 import EditorialParentComponent from "@/Components/admin/editorial/EditorialParentComponent";
-
-import  db  from "@/lib/db";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 export default async function AdminEditorPage({
@@ -9,18 +8,28 @@ export default async function AdminEditorPage({
 }: {
   searchParams: Promise<{ slug?: string }>;
 }) {
-   let post = undefined
-   let editPostId = null;
-   const params =  (await searchParams).slug
-  if (params) {
-    post = await db.editorial.findUnique({
-      where: { slug: params },
-    });
+  let post = undefined;
+  let editPostId = null;
+  const slug = (await searchParams).slug;
 
-    if (!post) return notFound();
-      editPostId = post?.id || null;
+  if (slug) {
+    const requestHeaders = await headers();
+    const baseUrl = process.env.NEXT_PUBLIC_SITE_URL!;
+    const response = await fetch(
+      `${baseUrl}/api/en/editorial/admin?slug=${encodeURIComponent(slug)}`,
+      {
+        headers: { cookie: requestHeaders.get("cookie") || "" },
+        cache: "no-store",
+      },
+    );
+
+    if (response.status === 404) return notFound();
+    if (!response.ok) throw new Error("Failed to fetch editorial");
+
+    const data = await response.json();
+    post = data.post;
+    editPostId = post?.id || null;
   }
-  
 
   return <EditorialParentComponent post={post} editPostId={editPostId} />;
 }

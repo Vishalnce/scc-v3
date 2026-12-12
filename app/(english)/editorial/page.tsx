@@ -7,7 +7,6 @@ import { NEXT_AUTH } from "@/lib/auth";
 import { getServerSession } from "next-auth";
 import Image from "next/image";
 import Link from "next/link";
-import { FaRegCalendarMinus } from "react-icons/fa6";
 import { CiClock2 } from "react-icons/ci";
 import { SlCalender } from "react-icons/sl";
 
@@ -160,7 +159,7 @@ export default async function Page({searchParams,}: {searchParams: Promise<{page
                 Please try refreshing the page.
               </p>
 
-              <Link href="/editorial-page">
+              <Link href="/editorial">
                 <button>Refresh Page</button>
               </Link>
             </div>
@@ -256,11 +255,11 @@ export default async function Page({searchParams,}: {searchParams: Promise<{page
                         </div>
                       </div>
 
-                      <button
+                      <span
                         className={`mt-3 text-sm rounded-lg py-2 text-white md:hidden max-md:block ${color.bgButton}`}
                       >
                         Read More
-                      </button>
+                      </span>
 
                       {/* Button */}
                     </div>

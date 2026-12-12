@@ -1,256 +1,220 @@
-
 import { NextRequest, NextResponse } from "next/server";
-import { Prisma } from "@prisma/client";
 import db from "@/lib/db";
 import { requireAdmin } from "@/lib/adminCheck";
 
-type QuestionContent = {
-  questionText: string;
-  questionImage: string | null;
-  options: { id: number; text: string; image: string | null }[];
-  solution: string;
+type QuizManagerPayload = {
+  id?: number;
+  title?: string;
+  slug?: string;
+  alt?: string;
+  topic?: string;
+  summary?: string;
+  keywords?: string;
+  description?: string;
+  timeLimitBasic?: number;
+  timeLimitPremium?: number;
 };
 
-type QuestionPayload = {
-  quesId?: string;
-  parentId?: number;
-  english?: QuestionContent;
-  hindi?: QuestionContent | null;
-  questionText?: string;
-  options?: { text?: string }[];
-  solutionText?: string;
-  correctOption?: number;
-  marksPositive?: number;
-  marksNegative?: number;
-  level?: "EASY" | "MEDIUM" | "HARD";
+const includeQuizRelations = {
+  basicQuizzes: true,
+  premiumQuizzes: true,
 };
 
-// Supports the reusable question form and the older flat question payload.
-function getEnglishContent(body: QuestionPayload): QuestionContent | null {
-  if (body.english) return body.english;
-
-  if (!body.questionText || !Array.isArray(body.options) || !body.solutionText) {
-    return null;
-  }
-
-  return {
-    questionText: body.questionText,
-    questionImage: null,
-    options: body.options.map((option: { text?: string }, index: number) => ({
-      id: index + 1,
-      text: option.text ?? "",
-      image: null,
-    })),
-    solution: body.solutionText,
-  };
-}
-
-function asJson(value: QuestionContent): Prisma.InputJsonValue {
-  return value as unknown as Prisma.InputJsonValue;
-}
-
-// GET: Fetch questions for a current-affairs post or one question by ID.
+// GET: Fetch all quiz managers, or one manager by integer id / slug.
 export async function GET(req: NextRequest) {
   try {
-    const session = await requireAdmin();
-    if (session instanceof NextResponse) return session;
+    await requireAdmin();
 
     const url = new URL(req.url);
-    const quesId = url.searchParams.get("quesId");
-    const parentId = url.searchParams.get("parentId");
+    const idParam = url.searchParams.get("id");
+    const slug = url.searchParams.get("slug");
 
-    if (quesId) {
-      const question = await db.currentAffairsQuiz.findUnique({
-        where: { id: quesId },
-      });
-
-      if (!question) {
-        return NextResponse.json(
-          { error: "Question not found" },
-          { status: 404 }
-        );
+    if (idParam !== null) {
+      const id = Number(idParam);
+      if (!Number.isInteger(id) || id <= 0) {
+        return NextResponse.json({ error: "A valid ID is required" }, { status: 400 });
       }
 
-      return NextResponse.json(question);
+      const quizManager = await db.currentAffairsQuizManager.findUnique({
+        where: { id },
+        include: includeQuizRelations,
+      });
+
+      if (!quizManager) {
+        return NextResponse.json({ error: "Not Found" }, { status: 404 });
+      }
+
+      return NextResponse.json({ success: true, quizManager });
     }
 
-    const currentAffairsId = Number(parentId);
+    if (slug) {
+      const quizManager = await db.currentAffairsQuizManager.findUnique({
+        where: { slug },
+        include: includeQuizRelations,
+      });
 
-    if (!Number.isInteger(currentAffairsId) || currentAffairsId <= 0) {
-      return NextResponse.json(
-        { error: "parentId is required" },
-        { status: 400 }
-      );
+      if (!quizManager) {
+        return NextResponse.json({ error: "Not Found" }, { status: 404 });
+      }
+
+      return NextResponse.json({ success: true, quizManager });
     }
 
-    const questions = await db.currentAffairsQuiz.findMany({
-      where: { currentAffairsId },
-      orderBy: { createdAt: "desc" },
+    const quizManagers = await db.currentAffairsQuizManager.findMany({
+      orderBy: { id: "desc" },
     });
 
-    return NextResponse.json(questions);
+    return NextResponse.json({ success: true, quizManagers });
   } catch (error) {
-    console.error("GET current-affairs quiz error:", error);
-
+    console.error("GET current-affairs quiz manager error:", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }
 
-// PATCH: Update a current-affairs quiz question by ID
+// PATCH: Edit a quiz manager by ID.
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await requireAdmin();
-    if (session instanceof NextResponse) return session;
+    await requireAdmin();
 
-    const body = (await req.json()) as QuestionPayload;
-    const { quesId, parentId, hindi, correctOption, marksPositive, marksNegative, level } = body;
+    const body = (await req.json()) as QuizManagerPayload;
+    const { id, ...data } = body;
 
-    if (!quesId) {
-      return NextResponse.json(
-        { error: "Missing question ID" },
-        { status: 400 }
-      );
+    if (!Number.isInteger(id) || !id || id <= 0) {
+      return NextResponse.json({ error: "A valid ID is required" }, { status: 400 });
     }
 
-    const questionContent = getEnglishContent(body);
-    if (!questionContent) {
-      return NextResponse.json(
-        { error: "English question content is required" },
-        { status: 400 }
-      );
-    }
-
-    const updated = await db.currentAffairsQuiz.update({
-      where: { id: quesId },
-      data: {
-        english: asJson(questionContent),
-        hindi: hindi ? asJson(hindi) : Prisma.JsonNull,
-        correctOption,
-        marksPositive,
-        marksNegative,
-        level,
-        ...(parentId ? { currentAffairsId: Number(parentId) } : {}),
-      },
+    const quizManager = await db.currentAffairsQuizManager.update({
+      where: { id },
+      data,
     });
 
-    return NextResponse.json({ success: true, question: updated });
-  } catch (error) {
-    console.error("PATCH current-affairs quiz error:", error);
+    return NextResponse.json({ success: true, quizManager });
+  } catch (error: unknown) {
+    const errorCode =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined;
 
-    return NextResponse.json(
-      { error: "Update failed" },
-      { status: 500 }
-    );
+    if (errorCode === "P2025") {
+      return NextResponse.json({ error: "Not Found" }, { status: 404 });
+    }
+    if (errorCode === "P2002") {
+      return NextResponse.json({ error: "Slug already exists" }, { status: 400 });
+    }
+
+    console.error("PATCH current-affairs quiz manager error:", error);
+    return NextResponse.json({ error: "Update failed" }, { status: 500 });
   }
 }
 
-// POST: Create a new quiz post
+// POST: Create a quiz manager.
 export async function POST(req: NextRequest) {
   try {
-    const session = await requireAdmin();
-    if (session instanceof NextResponse) return session;
+    await requireAdmin();
 
-    const body = (await req.json()) as QuestionPayload;
-
-    const { parentId, hindi, correctOption, marksPositive, marksNegative, level } = body;
-    const english = getEnglishContent(body);
-
-    const affairId = Number(parentId);
-
-    if (!english) {
-      return NextResponse.json(
-        { error: "English question content is required" },
-        { status: 400 }
-      );
-    }
+    const body = (await req.json()) as QuizManagerPayload;
+    const {
+      title,
+      slug,
+      alt,
+      topic,
+      summary,
+      keywords,
+      description,
+      timeLimitBasic,
+      timeLimitPremium,
+    } = body;
 
     if (
-      !Number.isInteger(affairId) ||
-      typeof correctOption !== "number" ||
-      !Number.isInteger(correctOption) ||
-      typeof marksPositive !== "number" ||
-      typeof marksNegative !== "number" ||
-      !level
+      !title ||
+      !slug ||
+      typeof timeLimitBasic !== "number" ||
+      !Number.isInteger(timeLimitBasic) ||
+      typeof timeLimitPremium !== "number" ||
+      !Number.isInteger(timeLimitPremium)
     ) {
       return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
+        { error: "Title, slug, and both quiz time limits are required" },
+        { status: 400 },
       );
     }
 
-    const question = await db.currentAffairsQuiz.create({
+    const quizManager = await db.currentAffairsQuizManager.create({
       data: {
-        currentAffairsId: affairId,
-        english: asJson(english),
-        hindi: hindi ? asJson(hindi) : Prisma.JsonNull,
-        correctOption,
-        marksPositive,
-        marksNegative,
-        level,
+        title,
+        slug,
+        alt: alt || "",
+        topic: topic || "",
+        summary: summary || "",
+        keywords: keywords || "",
+        description: description || "",
+        timeLimitBasic,
+        timeLimitPremium,
       },
     });
 
-    return NextResponse.json(
-      { success: true, question },
-      { status: 201 }
-    );
+    return NextResponse.json({ success: true, quizManager }, { status: 201 });
   } catch (error: unknown) {
-    console.error("POST current-affairs quiz error:", error);
+    const errorCode =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined;
 
-    return NextResponse.json(
-      { error: "Failed to create quiz question" },
-      { status: 500 }
-    );
+    if (errorCode === "P2002") {
+      return NextResponse.json({ error: "Slug already exists" }, { status: 400 });
+    }
+
+    console.error("POST current-affairs quiz manager error:", error);
+    return NextResponse.json({ error: "Create failed" }, { status: 500 });
   }
 }
 
-// DELETE: Delete a current-affairs quiz question by ID
+// DELETE: Delete a quiz manager by integer ID or slug.
 export async function DELETE(req: NextRequest) {
   try {
-    const session = await requireAdmin();
-    if (session instanceof NextResponse) return session;
+    await requireAdmin();
 
     const url = new URL(req.url);
-    const quesId = url.searchParams.get("quesId");
+    const idParam = url.searchParams.get("id");
+    const slug = url.searchParams.get("slug");
 
-    if (!quesId) {
+    if (idParam === null && !slug) {
       return NextResponse.json(
-        { error: "Missing question ID" },
-        { status: 400 }
+        { error: "An ID or slug is required" },
+        { status: 400 },
       );
     }
 
-    const result = await db.$transaction(async (tx) => {
-      const question = await tx.currentAffairsQuiz.findUnique({
-        where: { id: quesId },
-      });
+    const where = slug
+      ? { slug }
+      : (() => {
+          const id = Number(idParam);
+          return Number.isInteger(id) && id > 0 ? { id } : null;
+        })();
 
-      if (!question) {
-        return null;
-      }
-
-      return tx.currentAffairsQuiz.delete({
-        where: { id: quesId },
-      });
-    });
-
-    if (!result) {
-      return NextResponse.json(
-        { error: "Question not found" },
-        { status: 404 }
-      );
+    if (!where) {
+      return NextResponse.json({ error: "A valid ID is required" }, { status: 400 });
     }
 
-    return NextResponse.json({ success: true, question: result });
-  } catch (error) {
-    console.error("DELETE current-affairs quiz error:", error);
+    const quizManager = await db.currentAffairsQuizManager.delete({ where });
+    return NextResponse.json({ success: true, quizManager });
+  } catch (error: unknown) {
+    const errorCode =
+      typeof error === "object" && error !== null && "code" in error
+        ? error.code
+        : undefined;
 
+    if (errorCode === "P2025") {
+      return NextResponse.json({ error: "Not Found" }, { status: 404 });
+    }
+
+    console.error("DELETE current-affairs quiz manager error:", error);
     return NextResponse.json(
-      { error: "Failed to delete quiz question" },
-      { status: 500 }
+      { error: "Internal Server Error" },
+      { status: 500 },
     );
   }
 }

@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import Editor from "@/Components/admin/editor-page";
 import type { TocItem } from "@/Components/admin/toc";
+import {
+  deleteRemovedImageUrls,
+  extractImageUrls,
+} from "@/Components/admin/utils/editorImageCleanup";
 
 type ContentRecord = {
   id: string;
@@ -15,6 +19,7 @@ type ContentRecord = {
 type CommonPremiumEditorProps = {
   postId?: number | null;
   path: string;
+  entityLabel?: string;
 };
 
 const getText = (content?: ContentRecord) =>
@@ -32,8 +37,13 @@ const getFirstContent = (data: Record<string, ContentRecord[] | undefined>) => {
   return contentList?.[0];
 };
 
-export default function CommonPremiumEditor({ postId, path }: CommonPremiumEditorProps) {
+export default function CommonPremiumEditor({
+  postId,
+  path,
+  entityLabel = "current-affairs post",
+}: CommonPremiumEditorProps) {
   const [value, setValue] = useState("");
+  const [savedHtml, setSavedHtml] = useState("");
   const [contentId, setContentId] = useState<string | null>(null);
   const [editorData, setEditorData] = useState<{ html: string; toc: TocItem[] }>({
     html: "",
@@ -59,6 +69,7 @@ export default function CommonPremiumEditor({ postId, path }: CommonPremiumEdito
 
         setContentId(content?.id || null);
         setValue(html);
+        setSavedHtml(html);
         setEditorData({ html, toc: [] });
         setIsEditorTouched(false);
       } catch (error) {
@@ -70,6 +81,15 @@ export default function CommonPremiumEditor({ postId, path }: CommonPremiumEdito
 
     fetchContent();
   }, [path, postId]);
+
+  // Delete only images that existed in the last saved content but were removed
+  // from the HTML now being saved. New images and retained images are untouched.
+  const deleteRemovedImages = async (previousHtml: string, nextHtml: string) => {
+    await deleteRemovedImageUrls(
+      extractImageUrls(previousHtml),
+      extractImageUrls(nextHtml),
+    );
+  };
 
   const saveContent = async () => {
     if (!postId || !editorData.html.trim()) return;
@@ -94,8 +114,15 @@ export default function CommonPremiumEditor({ postId, path }: CommonPremiumEdito
 
       const data = await response.json();
       const content = getSavedContent(data);
+      const savedText = getText(content) || text;
+
+      // Save the database update first, then clean up images no longer referenced
+      // by this premium-content record. A cleanup failure must not undo the save.
+      await deleteRemovedImages(savedHtml, savedText);
+
       setContentId(content?.id || contentId);
-      setValue(getText(content) || text);
+      setValue(savedText);
+      setSavedHtml(savedText);
       setIsEditorTouched(false);
     } catch (error) {
       console.error("Failed to save premium content:", error);
@@ -107,7 +134,7 @@ export default function CommonPremiumEditor({ postId, path }: CommonPremiumEdito
   if (!postId) {
     return (
       <p className="px-6 py-10 text-center text-sm text-slate-500">
-        Save the current-affairs post first to add this content.
+        Save the {entityLabel} first to add this content.
       </p>
     );
   }

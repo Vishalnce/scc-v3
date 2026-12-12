@@ -1,30 +1,198 @@
 model Editorial {
-  id          Int             @id @default(autoincrement())
-  title       String
-  slug        String          @unique
-  image       String
-  alt         String
-  topic       String
-  summary     String
-  keywords    String
-  description String
-  editorHtml  String
-  toc         String
-  createdAt   DateTime        @default(now())
-  timeLimit   Float           @default(15)
-  timeToRead  Float
-  comments    Comment[]
-  blogQuizzes EditorialQuiz[]
+  id                    Int                  @id @default(autoincrement()) @unique
+  title                 String
+  slug                  String               @unique
+  image                 String
+  alt                   String
+  topic                 String
+  summary               String
+  keywords              String
+  description           String
+  editorHtml            String
+  toc                   String
+  timeToRead            Int
+  timeLimit             Int
+  timeLimitPremium        Int
+  createdAt             DateTime             @default(now())
+  comments              Comment[]
+  editorialQuizzes EditorialQuiz[]
+
+  DetailedExplanation EditorialDetailedExplanation[]
+
+  Importance EditorialImportance[]
+  ExamFacts  EditorialExamFacts[]
+  QuickNotes EditorialQuickNotes[]
+
+  PremiumQuiz EditorialPremiumQuiz[]
 }
 
+// this is for editorial quiz questions, which will be linked to the editorial post
+
+
+
+
 model EditorialQuiz {
-  id            String    @id @default(uuid())
-  editorialId   Int
-  questionText  String?
-  options       Json
-  solutionText  String?
+  id            String        @id @default(uuid())
+  editorialId        Int
+
+  // Language-specific content
+  english       Json
+  hindi         Json?
+
+  // Evaluation
   correctOption Int
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  editorial     Editorial @relation(fields: [editorialId], references: [id], onDelete: Cascade)
+  marksPositive Decimal       @db.Decimal(5,2)
+  marksNegative Decimal       @db.Decimal(6, 3)
+  level         QuestionLevel
+
+  // Metadata
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relations
+ editorial Editorial @relation(fields: [editorialId], references: [id], onDelete: Cascade)
+
+  @@index([editorialId])
 }
+
+
+
+//  BELOW ARE THE PREMIUM FEATURES
+
+// Detailes Exaplanation of the editorial
+
+model EditorialDetailedExplanation {
+  id               String         @id @default(uuid())
+  editorialId Int          @unique
+  explanationText  String
+  createdAt        DateTime       @default(now())
+  editorial   Editorial @relation(fields: [editorialId], references: [id], onDelete: Cascade)
+}
+
+// Importance of the editorial
+
+model EditorialImportance {
+  id               String         @id @default(uuid())
+  editorialId Int  @unique
+
+  ImportanceText   String
+  createdAt        DateTime       @default(now())
+  editorial   Editorial @relation(fields: [editorialId], references: [id], onDelete: Cascade)
+}
+
+// ExamFacts and Traps and RealLife examples
+
+model EditorialExamFacts {
+  id               String         @id @default(uuid())
+  editorialId Int  @unique
+  examFactsText    String
+  createdAt        DateTime       @default(now())
+  editorial   Editorial @relation(fields: [editorialId], references: [id], onDelete: Cascade)
+}
+
+model EditorialQuickNotes {
+  id               String         @id @default(uuid())
+  editorialId Int          @unique
+  quickNotesText   String
+  createdAt        DateTime       @default(now())
+  editorial   Editorial @relation(fields: [editorialId], references: [id], onDelete: Cascade)
+}
+
+
+
+
+
+model EditorialPremiumQuiz {
+  id            String        @id @default(uuid())
+  editorialId        Int
+
+  // Language-specific content
+  english       Json
+  hindi         Json?
+
+  // Evaluation
+  correctOption Int
+  marksPositive Decimal       @db.Decimal(5,2)
+  marksNegative Decimal       @db.Decimal(6, 3)
+  level         QuestionLevel
+
+  // Metadata
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  // Relations
+  editorial Editorial @relation(fields: [editorialId], references: [id], onDelete: Cascade)
+  @@index([editorialId])
+}
+
+
+
+
+
+
+//  ONE EXAMPLE OF A QUESTION OBJECT IN JSON FORMAT:
+
+// {
+//   "id": "a7b82c31-4521-4e89-9812-123456789012",
+//   "quizId": 1,
+//   "english": {
+//     "questionText": "Which is the largest planet in the Solar System?",
+//     "questionImage": "/images/solar-system.png",
+//     "options": [
+//       {
+//         "id": 1,
+//         "text": "Earth",
+//         "image": null
+//       },
+//       {
+//         "id": 2,
+//         "text": "Jupiter",
+//         "image": null
+//       },
+//       {
+//         "id": 3,
+//         "text": "Mars",
+//         "image": null
+//       },
+//       {
+//         "id": 4,
+//         "text": "Saturn",
+//         "image": null
+//       }
+//     ],
+//     "solution": "Jupiter is the largest planet in the Solar System."
+//   },
+//   "hindi": {
+//     "questionText": "सौरमंडल का सबसे बड़ा ग्रह कौन सा है?",
+//     "questionImage": "/images/solar-system.png",
+//     "options": [
+//       {
+//         "id": 1,
+//         "text": "पृथ्वी",
+//         "image": null
+//       },
+//       {
+//         "id": 2,
+//         "text": "बृहस्पति",
+//         "image": null
+//       },
+//       {
+//         "id": 3,
+//         "text": "मंगल",
+//         "image": null
+//       },
+//       {
+//         "id": 4,
+//         "text": "शनि",
+//         "image": null
+//       }
+//     ],
+//     "solution": "बृहस्पति सौरमंडल का सबसे बड़ा ग्रह है।"
+//   },
+//   "correctOption": 2,
+//   "marksPositive": "2.000",
+//   "marksNegative": "0.500",
+//   "level": "EASY",
+//   "createdAt": "2026-12-04T10:00:00.000Z",
+//   "updatedAt": "2026-12-04T10:00:00.000Z"
+// }
