@@ -10,7 +10,7 @@ import { CiClock2 } from "react-icons/ci";
 import { SlCalender } from "react-icons/sl";
 import { GoChevronRight } from "react-icons/go";
 import db from "@/lib/db";
-import QuizDashboardList from "@/Components/client/current-affairs-quiz/QuizDashboardList";
+import CurrentAffairsQuizDashboard from "@/Components/client/current-affairs-quiz/CurrentAffairsQuizDashboard";
 
 type Post = {
   id: number;
@@ -27,25 +27,6 @@ type Post = {
   createdAt: string;
   timeToRead: string;
 };
-
-const quizTopics = [
-  "National Affairs",
-  "Polity & Governance",
-  "International Affairs",
-  "Economy & Banking",
-  "Business & Finance",
-  "Defence & Security",
-  "Science & Technology",
-  "AI & Space",
-  "Environment & Geography",
-  "History & Culture",
-  "Awards & Personalities",
-  "Books & Events",
-  "Sports",
-  "Agriculture & Energy",
-  "Infrastructure & Schemes",
-  "Miscellaneous",
-];
 
 export default async function Page({
   searchParams,
@@ -223,37 +204,7 @@ export default async function Page({
             </Link>
           </div>
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-[230px_1fr]">
-            {/* Left filter: All is selected until a topic is chosen. */}
-            <aside className="rounded-xl bg-white p-3 shadow-sm dark:bg-[#242424]">
-              <p className="px-3 pb-2 text-sm font-semibold text-gray-500">
-                FILTER BY TOPIC
-              </p>
-              <Link
-                href={{ pathname: "/current-affairs-quiz", query: { mode } }}
-                className={`block rounded-lg px-3 py-2 text-sm font-semibold transition ${!topic ? "bg-[#007076] text-white" : "text-gray-700 hover:bg-[#e6f5f5] dark:text-gray-200"}`}
-              >
-                All Quizzes
-              </Link>
-              {/* // List of topics */}
-              {quizTopics.map((item) => (
-                <Link
-                  key={item}
-                  href={{
-                    pathname: "/current-affairs-quiz",
-                    query: { mode, topic: item },
-                  }}
-                  className={`mt-1 block rounded-lg px-3 py-2 text-sm transition ${topic === item ? "bg-[#007076] text-white" : "text-gray-700 hover:bg-[#e6f5f5] dark:text-gray-200"}`}
-                >
-                  {item}
-                </Link>
-              ))}
-            </aside>
-            {/* Main content */}
-            <div>
-              <QuizDashboardList mode={mode} />
-            </div>
-          </div>
+          <CurrentAffairsQuizDashboard mode={mode} initialTopic={topic} />
 
       
         </section>

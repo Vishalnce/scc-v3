@@ -31,7 +31,13 @@ const colors = [
   { bg: "bg-[#FFF1DF]", icon: "text-[#F59E0B]" },
 ];
 
-export default function QuizList({ mode }: { mode: QuizMode }) {
+export default function QuizList({
+  mode,
+  topic,
+}: {
+  mode: QuizMode;
+  topic?: string;
+}) {
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [loading, setLoading] = useState(true);
   const { data: session, status } = useSession();
@@ -43,9 +49,13 @@ export default function QuizList({ mode }: { mode: QuizMode }) {
 
   useEffect(() => {
     async function getQuizzes() {
+      setLoading(true);
       try {
+        const query = new URLSearchParams({ page: "1", limit: "50" });
+        if (topic) query.set("topic", topic);
+
         const firstResponse = await fetch(
-          `/api/en/current-affairs-quiz/client/list/${mode}?page=1&limit=50`,
+          `/api/en/current-affairs-quiz/client/list/${mode}?${query.toString()}`,
         );
         if (!firstResponse.ok) throw new Error("Failed to fetch quizzes");
 
@@ -53,8 +63,9 @@ export default function QuizList({ mode }: { mode: QuizMode }) {
         const allQuizzes = [...firstData.quizzes];
 
         for (let page = 2; page <= firstData.totalPages; page++) {
+          query.set("page", String(page));
           const response = await fetch(
-            `/api/en/current-affairs-quiz/client/list/${mode}?page=${page}&limit=50`,
+            `/api/en/current-affairs-quiz/client/list/${mode}?${query.toString()}`,
           );
           const data: ApiResponse = await response.json();
           allQuizzes.push(...data.quizzes);
@@ -70,7 +81,7 @@ export default function QuizList({ mode }: { mode: QuizMode }) {
     }
 
     getQuizzes();
-  }, [mode]);
+  }, [mode, topic]);
 
   const quizContent = loading ? (
     <p className="text-center dark:text-white">Loading quizzes...</p>

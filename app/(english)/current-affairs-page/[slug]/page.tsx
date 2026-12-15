@@ -155,7 +155,7 @@ export default async function CurrentAffairsPage({
   // console.log("Page:", page);
   console.log("Posts:", post);
 
-  // 3️⃣ Compute prev/next
+  // 3️ Compute prev/next
   const currentIndex = posts.findIndex((p) => p.slug === slug);
 
   let prevPost: Post | null = posts[currentIndex - 1] ?? null;

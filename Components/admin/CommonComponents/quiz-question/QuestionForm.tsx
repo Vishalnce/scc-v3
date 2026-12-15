@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
-import ImageUpload from "@/Components/admin/common-component/quiz-question/ImageUpload";
+import ImageUpload from "@/Components/admin/CommonComponents/quiz-question/ImageUpload";
 import Editor from "@/Components/admin/editor-page";
 import {
   deleteRemovedImageUrls,
@@ -119,7 +119,10 @@ export default function QuestionForm({
   // Works across both language sections, including question, option, and
   // embedded solution-editor images. Only URLs removed from the saved question
   // are sent to Cloudflare for deletion.
-  const deleteRemovedImages = async (nextEnglish: Content, nextHindi: Content | null) => {
+  const deleteRemovedImages = async (
+    nextEnglish: Content,
+    nextHindi: Content | null,
+  ) => {
     const previousImageUrls = [
       ...getContentImageUrls(savedQuestionRef.current.english),
       ...getContentImageUrls(savedQuestionRef.current.hindi),

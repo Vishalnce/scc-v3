@@ -23,6 +23,24 @@ import * as React from 'react';
 
 const EquationComponent = React.lazy(() => import('./EquationComponent'));
 
+function encodeEquation(equation: string): string {
+  const bytes = new TextEncoder().encode(equation);
+  let binary = '';
+
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+
+  return btoa(binary);
+}
+
+function decodeEquation(encodedEquation: string): string {
+  const binary = atob(encodedEquation);
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+
+  return new TextDecoder().decode(bytes);
+}
+
 export type SerializedEquationNode = Spread<
   {
     equation: string;
@@ -36,8 +54,8 @@ function $convertEquationElement(
 ): null | DOMConversionOutput {
   let equation = domNode.getAttribute('data-lexical-equation');
   const inline = domNode.getAttribute('data-lexical-inline') === 'true';
-  // Decode the equation from base64
-  equation = atob(equation || '');
+  // Decode the UTF-8 equation from base64.
+  equation = decodeEquation(equation || '');
   if (equation) {
     const node = $createEquationNode(equation, inline);
     return {node};
@@ -88,8 +106,8 @@ export class EquationNode extends DecoratorNode<JSX.Element> {
 
   exportDOM(): DOMExportOutput {
     const element = document.createElement(this.__inline ? 'span' : 'div');
-    // Encode the equation as base64 to avoid issues with special characters
-    const equation = btoa(this.__equation);
+    // Encode the UTF-8 equation as base64 to preserve Unicode characters.
+    const equation = encodeEquation(this.__equation);
     element.setAttribute('data-lexical-equation', equation);
     element.setAttribute('data-lexical-inline', `${this.__inline}`);
     katex.render(this.__equation, element, {

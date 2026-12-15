@@ -1,1 +1,1 @@
-export { default } from "../../current-affairs/CommonComponents/CommonPremiumEditor";
+export { default } from "../../CommonComponents/PremiumEditor/CommonPremiumEditor";

@@ -1,5 +1,6 @@
 import CommentWrapper from "@/Components/client/comment/CommentWrapper";
 import RelatedQuiz from "@/Components/client/concept/RelatedQuiz";
+import ConceptTabs from "@/Components/client/concept/ConceptTabs";
 import NextPrev from "@/Components/ui/client/nextPrevButton/NextPrev";
 import SideBar from "@/Components/ui/client/sidebar/SideBar";
 import Image from "next/image";
@@ -19,6 +20,8 @@ type Post = {
   description: string;
   editorHtml: string;
   toc: string;
+  timeLimit: number;
+  timeLimitPremium: number;
   createdAt: string;
 };
 
@@ -214,71 +217,28 @@ export default async function ConceptPage({
 
           <div className="w-[30%] flex flex-col gap-4  max-md:hidden sticky top-24 self-start h-fit">
             {/* table of content */}
-            <div className=" border-2 bg-[#FAFCFC]  rounded-2xl border-[#E6F1F1] px-4 dark:border-[#E6F1F1] dark:bg-[#313131] py-2 pb-4">
-              {post?.toc &&
-                (() => {
-                  let h1 = 0,
-                    h2 = 0,
-                    h3 = 0;
-                  return JSON.parse(post.toc).map(
-                    (item: any, index: number) => {
-                      if (item.tag === "h1") {
-                        h1++;
-                        h2 = 0;
-                        h3 = 0;
-                      } else if (item.tag === "h2") {
-                        h2++;
-                        h3 = 0;
-                      } else if (item.tag === "h3") {
-                        h3++;
-                      }
-                      let numbering = "";
-                      if (item.tag === "h1") numbering = `${h1}`;
-                      if (item.tag === "h2") numbering = `${h1}.${h2}`;
-                      if (item.tag === "h3") numbering = `${h1}.${h2}.${h3}`;
-                      let indent = "";
-                      if (item.tag === "h1") indent = " my-3 text-xl";
-                      if (item.tag === "h2") indent = "ml-4 my-2 text-md";
-                      if (item.tag === "h3") indent = "ml-8 my-1 text-sm";
-                      return (
-                        <div key={index} className={indent}>
-                          <a
-                            href={`#${item.id}`}
-                            className="hover:underline text-my-text-color"
-                          >
-                            <p className="">
-                              {" "}
-                              {numbering} {item.text}
-                            </p>
-                          </a>
-                        </div>
-                      );
-                    },
-                  );
-                })()}
-            </div>
 
             {/* latest current affaris and one liner side bar  */}
             <SideBar />
           </div>
 
-          {/* right box  */}
+          {/* Article, basic quiz, and premium concept */}
           <div className="w-[70%]  max-md:w-[100%] max-md:mx-auto   ">
-            <div className="sm:px-2 pt-6 text-my-text-color max-sm:text-xl  max-sm:w-[100%] mt-8 rounded-2xl dark:bg-[#313131] border-white relative border-2 px-2">
-              <div
-                dangerouslySetInnerHTML={{ __html: post?.editorHtml || "" }}
+            {post?.id && (
+              <ConceptTabs
+                html={post.editorHtml}
+                toc={post.toc}
+                parentId={post.id}
+                timeLimit={post.timeLimit}
+                timeLimitPremium={post.timeLimitPremium}
+                topic={post.topic}
               />
-            </div>
+            )}
           </div>
         </div>
       </div>
- 
-      
-   <RelatedQuiz topic={post?.topic || ""} />
-      
-      
 
-
+      <RelatedQuiz topic={post?.topic || ""} />
 
       <NextPrev
         nextPost={nextPost}

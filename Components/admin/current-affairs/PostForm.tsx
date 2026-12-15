@@ -12,6 +12,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 
 type PostType = {
+  id?: number;
   title: string;
   slug: string;
   topic: string;
@@ -207,10 +208,12 @@ export default function Page({
 
       const method = isEdit ? "PATCH" : "POST";
 
+      const payload = isEdit ? {...data, id: post?.id} : data;
+
       const res = await fetch(apiPath, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(payload),
       });
 
       const result = await res.json();

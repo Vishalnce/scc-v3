@@ -1,4 +1,4 @@
-import CommonPremiumEditor from "../CommonComponents/CommonPremiumEditor";
+import CommonPremiumEditor from "../../CommonComponents/PremiumEditor/CommonPremiumEditor";
 
 export default function DetailedExplanation({
   postId,

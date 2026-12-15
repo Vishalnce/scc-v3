@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import QuizForm, { PostFormQuizProps } from "./QuizForm";
-import QuestionWarpper from "../common-component/quiz-question/QuestionWarpper";
+import QuestionWarpper from "../CommonComponents/quiz-question/QuestionWarpper";
 import EnglishComprehensionWrapper from "./comprehension/EnglishComprehensionWrapper";
 
 type Tab = "quiz" | "content";

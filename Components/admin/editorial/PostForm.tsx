@@ -3,6 +3,7 @@
 import CurrentAffairsPostForm from "../current-affairs/PostForm";
 
 type EditorialPost = {
+  id?: number;
   title: string;
   slug: string;
   topic: string;

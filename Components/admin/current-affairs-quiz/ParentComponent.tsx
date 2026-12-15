@@ -1,16 +1,28 @@
 "use client";
 
 import { useState } from "react";
-import QuestionWarpper from "@/Components/admin/common-component/quiz-question/QuestionWarpper";
+import QuestionWarpper from "@/Components/admin/CommonComponents/quiz-question/QuestionWarpper";
 import PostForm from "./PostForm";
 
-export default function ParentComponent({ editId }: { editId?: number | null }) {
-  const [quizManagerId, setQuizManagerId] = useState<number | null>(editId ?? null);
-  const [activeTab, setActiveTab] = useState<"details" | "basic" | "premium">("details");
+export default function ParentComponent({
+  editId,
+}: {
+  editId?: number | null;
+}) {
+  const [quizManagerId, setQuizManagerId] = useState<number | null>(
+    editId ?? null,
+  );
+  const [activeTab, setActiveTab] = useState<"details" | "basic" | "premium">(
+    "details",
+  );
 
   return (
     <section className="mx-auto w-full max-w-[1440px] space-y-6 p-4 sm:p-6">
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Quiz editor sections">
+      <div
+        className="flex flex-wrap gap-2"
+        role="tablist"
+        aria-label="Quiz editor sections"
+      >
         <button
           type="button"
           role="tab"

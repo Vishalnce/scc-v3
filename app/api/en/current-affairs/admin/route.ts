@@ -53,7 +53,44 @@ export async function PATCH(req: NextRequest) {
 
     const body = await req.json();
 
-    const { id, ...data } = body;
+    const {
+      id,
+      title,
+      slug,
+      summary,
+      topic,
+      image,
+      alt,
+      keywords,
+      description,
+      editorHtml,
+      toc,
+      timeToRead,
+      timeLimit,
+      timeLimitPremium,
+    } = body;
+
+    if (!Number.isInteger(id)) {
+      return NextResponse.json({ error: "A valid post id is required" }, { status: 400 });
+    }
+
+    // The edit-page response also contains related records (quizzes, notes,
+    // explanations, and so on). They are not valid scalar update data here.
+    const data = {
+      title,
+      slug,
+      summary,
+      topic,
+      image,
+      alt,
+      keywords,
+      description,
+      editorHtml,
+      toc,
+      timeToRead,
+      timeLimit,
+      timeLimitPremium,
+    };
 
     const updated = await db.currentAffairs.update({
       where: { id },

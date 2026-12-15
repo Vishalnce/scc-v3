@@ -2,70 +2,54 @@
 
 // import "react-datepicker/dist/react-datepicker.css";
 
-import Select from "react-select";
 import { useForm } from "react-hook-form";
 import { useState, useCallback, useEffect } from "react";
-import Editor from "@/Components/admin/editor-page"; // adjust path if needed
+import Select from "react-select";
+import Editor from "@/Components/admin/editor-page";
 import type { TocItem } from "@/Components/admin/toc";
-import Image from "next/image";
+import { extractImages } from "../shared-admin-code/ExtractHTML";
+import { deleteImage } from "../shared-admin-code/DeleteURL";
 import {
   categoryOptions,
   subjectOptions,
   topicOptions,
 } from "@/constants/admin-quiz/options";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { extractImages } from "./shared-admin-code/ExtractHTML";
-import { deleteImage } from "./shared-admin-code/DeleteURL";
-
-type PostType = {
-  title: string;
-  slug: string;
-  topic: string;
-  subject: string; //  Add this
-  category: string;
-
-  keywords: string;
-  description: string;
-  editorHtml: string;
-   timeToRead: number; 
-  toc: string;
-};
 
 type OptionType = { value: string; label: string };
 
-export default function Page({ post }: { post?: PostType }) {
+type PostType = {
+  id?: number;
+  title: string;
+  slug: string;
+  category?: string;
+  subject?: string;
+  topic: string;
+  summary: string;
+  keywords: string;
+  description: string;
+  editorHtml: string;
+  timeToRead: number;
+  timeLimit: number;
+  timeLimitPremium: number;
+  toc: string;
+};
+
+export default function Page({
+  post,
+  setPostId,
+}: {
+  post?: PostType;
+  setPostId: (id: number | null) => void;
+}) {
   const { register, handleSubmit, setValue, watch } = useForm<PostType>({
     defaultValues: post || {},
     shouldUseNativeValidation: true,
   });
 
-  const [selectedCategory, setSelectedCategory] = useState<OptionType | null>(
-    null,
-  );
-  const [selectedSubject, setSelectedSubject] = useState<OptionType | null>(
-    null,
-  );
-  const [selectedTopic, setSelectedTopic] = useState<OptionType | null>(null);
-
-  // const [imageFile, setImageFile] = useState<File | null>(null);
-  // const [uploadedImageUrl, setUploadedImageUrl] = useState<string>("");
-
-  const [filteredTopics, setFilteredTopics] = useState<OptionType[]>([]);
-  // const [isUploading, setIsUploading] = useState(false);
-
   const [isEditorTouched, setIsEditorTouched] = useState(false);
-  const router = useRouter();
-
-  const handleSubjectChange = (option: OptionType | null) => {
-    setSelectedSubject(option);
-    setValue("subject", option?.value ?? "");
-    //  Filter topic options
-    const relevantTopics = topicOptions.filter(
-      (topic) => topic.subject === option?.value,
-    );
-    setFilteredTopics(relevantTopics);
-  };
+  const [selectedCategory, setSelectedCategory] = useState<OptionType | null>(null);
+  const [selectedSubject, setSelectedSubject] = useState<OptionType | null>(null);
+  const [selectedTopic, setSelectedTopic] = useState<OptionType | null>(null);
 
   useEffect(() => {
     if (post) {
@@ -85,6 +69,9 @@ export default function Page({ post }: { post?: PostType }) {
   });
 
   const title = watch("title"); // 👈 watch the title field
+  const topicOptionsBySubject = selectedSubject
+    ? topicOptions.filter((item) => item.subject === selectedSubject.value)
+    : [];
   // const { theme } = useTheme();
   const slugTransform = useCallback((value: string) => {
     return value
@@ -100,6 +87,18 @@ export default function Page({ post }: { post?: PostType }) {
       setValue("slug", newSlug, { shouldValidate: true });
     }
   }, [title, slugTransform, setValue]);
+
+  useEffect(() => {
+    const category = categoryOptions.find((item) => item.value === post?.category);
+    const subject = subjectOptions.find((item) => item.value === post?.subject);
+    const topic = topicOptions.find(
+      (item) => item.subject === post?.subject && item.value === post?.topic,
+    );
+
+    setSelectedCategory(category || null);
+    setSelectedSubject(subject || null);
+    setSelectedTopic(topic || null);
+  }, [post]);
 
   const value = post?.editorHtml || "";
 
@@ -136,79 +135,29 @@ export default function Page({ post }: { post?: PostType }) {
       const res = await fetch("/api/en/concept/admin", {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify(isEdit ? { ...data, id: post.id } : data),
       });
 
       const result = await res.json();
 
       if (res.ok) {
-        alert(isEdit ? "Post updated successfully!" : "Post created!");
-        router.push("/concept");
+        setPostId(result.post.id);
+        alert(result.created ? "Concept created successfully!" : "Concept updated successfully!");
       } else {
-        alert("Failed to save post");
+        alert(result.error || "Failed to save concept");
       }
     } catch (err) {
       console.error(err);
       alert("Error submitting");
+    } finally {
+      setIsLoading(false);
     }
   };
-
-  const handleCategoryChange = (option: OptionType | null) => {
-    setSelectedCategory(option);
-    setValue("category", option?.value || "");
-  };
-
-  const handleTopicChange = (option: OptionType | null) => {
-    setSelectedTopic(option);
-    setValue("topic", option?.value || "");
-  };
-
-  // image upload
-
-  const { data: session } = useSession();
 
   useEffect(() => {
     setValue("editorHtml", editorData.html);
     setValue("toc", JSON.stringify(editorData.toc));
   }, [editorData, setValue]);
-
-  // for editor
-  useEffect(() => {
-    if (post?.category) {
-      const matched = categoryOptions.find(
-        (opt) => opt.value === post.category,
-      );
-      if (matched) {
-        setSelectedCategory(matched);
-        setValue("category", matched.value);
-      }
-    }
-
-    if (post?.subject) {
-      const matched = subjectOptions.find((opt) => opt.value === post.subject);
-      if (matched) {
-        setSelectedSubject(matched);
-        setValue("subject", matched.value);
-      }
-    }
-
-    if (post?.topic) {
-      const matched = topicOptions.find((opt) => opt.value === post.topic);
-      if (matched) {
-        setSelectedTopic(matched);
-        setValue("topic", matched.value);
-      }
-    }
-  }, [post, setValue]);
-
-  useEffect(() => {
-    if (post?.subject) {
-      const relevantTopics = topicOptions.filter(
-        (topic) => topic.subject === post.subject,
-      );
-      setFilteredTopics(relevantTopics);
-    }
-  }, [post?.subject]);
 
   return (
     <form
@@ -253,16 +202,24 @@ export default function Page({ post }: { post?: PostType }) {
           htmlFor="category-select"
           className="block mb-2 font-semibold text-gray-700"
         >
-          Select Category <span className="text-red-500"> *</span>
+          Category <span className="text-red-500"> *</span>
         </label>
         <Select<OptionType>
+          inputId="category-select"
+          instanceId="concept-category-select"
           options={categoryOptions}
           value={selectedCategory}
-          onChange={handleCategoryChange}
-          instanceId="category-select"
-          placeholder="Select Category"
-          className="w-full"
+          onChange={(option) => {
+            setSelectedCategory(option);
+            setSelectedSubject(null);
+            setSelectedTopic(null);
+            setValue("category", option?.value || "", { shouldValidate: true });
+            setValue("subject", "", { shouldValidate: true });
+            setValue("topic", "", { shouldValidate: true });
+          }}
+          placeholder="Select category"
         />
+        <input type="hidden" {...register("category", { required: "Category is required" })} />
       </div>
 
       <div>
@@ -270,16 +227,22 @@ export default function Page({ post }: { post?: PostType }) {
           htmlFor="subject-select"
           className="block mb-2 font-semibold text-gray-700"
         >
-          Select Subject <span className="text-red-500"> *</span>
+          Subject <span className="text-red-500"> *</span>
         </label>
         <Select<OptionType>
+          inputId="subject-select"
+          instanceId="concept-subject-select"
           options={subjectOptions}
           value={selectedSubject}
-          onChange={handleSubjectChange}
-          instanceId="subject-select"
-          placeholder="Select Subject"
-          className="w-full"
+          onChange={(option) => {
+            setSelectedSubject(option);
+            setSelectedTopic(null);
+            setValue("subject", option?.value || "", { shouldValidate: true });
+            setValue("topic", "", { shouldValidate: true });
+          }}
+          placeholder="Select subject"
         />
+        <input type="hidden" {...register("subject", { required: "Subject is required" })} />
       </div>
 
       <div>
@@ -287,30 +250,33 @@ export default function Page({ post }: { post?: PostType }) {
           htmlFor="topic-select"
           className="block mb-2 font-semibold text-gray-700"
         >
-          Select Topic <span className="text-red-500"> *</span>
+          Topic <span className="text-red-500"> *</span>
         </label>
         <Select<OptionType>
-          options={filteredTopics}
+          inputId="topic-select"
+          instanceId="concept-topic-select"
+          options={topicOptionsBySubject}
           value={selectedTopic}
           onChange={(option) => {
             setSelectedTopic(option);
-            setValue("topic", option?.value ?? "");
+            setValue("topic", option?.value || "", { shouldValidate: true });
           }}
-          instanceId="topic-select"
-          placeholder="Select Topic"
-          className="w-full"
+          isDisabled={!selectedSubject}
+          placeholder={selectedSubject ? "Select topic" : "Select a subject first"}
         />
-        <input
-          type="hidden"
-          {...register("category", { required: "Category is required" })}
-        />
-        <input
-          type="hidden"
-          {...register("subject", { required: "Subject is required" })}
-        />
-        <input
-          type="hidden"
-          {...register("topic", { required: "Topic is required" })}
+        <input type="hidden" {...register("topic", { required: "Topic is required" })} />
+      </div>
+
+      <div>
+        <label htmlFor="summary" className="block mb-2 font-semibold text-gray-700">
+          Summary <span className="text-red-500"> *</span>
+        </label>
+        <textarea
+          id="summary"
+          {...register("summary", { required: "Summary is required" })}
+          placeholder="Summary"
+          rows={4}
+          className="border border-gray-300 p-2 w-full rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
       </div>
 
@@ -366,6 +332,34 @@ export default function Page({ post }: { post?: PostType }) {
             valueAsNumber: true, // ✅ important for number parsing
           })}
           placeholder="Time to Read (in minutes)"
+          className="border border-gray-300 p-2 w-full rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="timeLimit" className="block mb-2 font-semibold text-gray-700">
+          Basic Quiz Time Limit <span className="text-red-500">*</span>
+        </label>
+        <input
+          id="timeLimit"
+          type="number"
+          min="0"
+          {...register("timeLimit", { required: "Basic quiz time limit is required", valueAsNumber: true })}
+          placeholder="Time limit in minutes"
+          className="border border-gray-300 p-2 w-full rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="timeLimitPremium" className="block mb-2 font-semibold text-gray-700">
+          Premium Quiz Time Limit <span className="text-red-500">*</span>
+        </label>
+        <input
+          id="timeLimitPremium"
+          type="number"
+          min="0"
+          {...register("timeLimitPremium", { required: "Premium quiz time limit is required", valueAsNumber: true })}
+          placeholder="Time limit in minutes"
           className="border border-gray-300 p-2 w-full rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
         />
       </div>

@@ -8,7 +8,7 @@ export async function GET(
 ) {
   const { slug } = params;
 
-  
+  console.log("Slug:", slug);
 
   try {
     const post = await db.concept.findUnique({
