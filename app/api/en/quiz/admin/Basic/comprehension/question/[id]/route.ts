@@ -42,7 +42,7 @@ export async function GET(
     const { id } = await params;
 
     const question =
-      await db.comprehensionQuestion.findUnique({
+      await db.comprehensionQuestionBasic.findUnique({
         where: {
           id,
         },
@@ -82,7 +82,7 @@ export async function PATCH(
     const { id } = await params;
 
     const existing =
-      await db.comprehensionQuestion.findUnique({
+      await db.comprehensionQuestionBasic.findUnique({
         where: {
           id,
         },
@@ -183,7 +183,7 @@ export async function PATCH(
     }
 
     const question =
-      await db.comprehensionQuestion.update({
+      await db.comprehensionQuestionBasic.update({
         where: {
           id,
         },
@@ -226,7 +226,7 @@ export async function DELETE(
     const { id } = await params;
 
     const existing =
-      await db.comprehensionQuestion.findUnique({
+      await db.comprehensionQuestionBasic.findUnique({
         where: {
           id,
         },
@@ -242,7 +242,7 @@ export async function DELETE(
       );
     }
 
-    await db.comprehensionQuestion.delete({
+    await db.comprehensionQuestionBasic.delete({
       where: {
         id,
       },

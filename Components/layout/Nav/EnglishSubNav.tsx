@@ -91,12 +91,21 @@ function EnglishSubNav() {
           <div className=" w-[80%] ">
             <div
               className="border-b-2 border-[#007076] flex flex-row justify-between mt-2"
-              onClick={() => handleClick("mini-pre-concepts")}
             >
-              <p className="py-1 text-center text-xl text-my-text-color hover:text-[#007076]">
+              <Link
+                href={{ pathname: "/concept", query: { category: "pre" } }}
+                className="py-1 text-center text-xl text-my-text-color hover:text-[#007076]"
+                onClick={() => setIsOpen(false)}
+              >
                 Concepts
-              </p>
-              <MdKeyboardArrowRight className="my-auto" />
+              </Link>
+              <button
+                type="button"
+                aria-label="Toggle concept subjects"
+                onClick={() => handleClick("mini-pre-concepts")}
+              >
+                <MdKeyboardArrowRight className="my-auto" />
+              </button>
             </div>
 
             {activeTag === "mini-pre-concepts" && (

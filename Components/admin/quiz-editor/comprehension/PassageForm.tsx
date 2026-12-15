@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import ComprehensionQuestionForm from "./ComprehensionQuestionForm";
-import type { ComprehensionPassage } from "./EnglishComprehensionWrapper";
+import type { ComprehensionPassage } from "./ComprehensionWrapper";
 
 type Props = {
   quizId: number | null;
+  apiPath: string;
   passage?: ComprehensionPassage;
   passageNumber?: number;
   onSaved?: () => void;
@@ -14,6 +15,7 @@ type Props = {
 
 export default function PassageForm({
   quizId,
+  apiPath,
   passage,
   passageNumber,
   onSaved,
@@ -41,8 +43,8 @@ export default function PassageForm({
       setSaving(true);
 
       const url = passage
-        ? `/api/en/comp/admin/passages/${passage.id}`
-        : "/api/en/comp/admin/passages";
+        ? `${apiPath}/passages/${passage.id}`
+        : `${apiPath}/passages`;
 
       const method = isEdit ? "PATCH" : "POST";
 
@@ -105,7 +107,7 @@ export default function PassageForm({
       setDeleting(true);
 
       const response = await fetch(
-        `/api/en/comp/admin/passages/${passage.id}`,
+        `${apiPath}/passages/${passage.id}`,
         {
           method: "DELETE",
         }
@@ -260,6 +262,7 @@ export default function PassageForm({
               <div className="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-5">
                 <ComprehensionQuestionForm
                   passageId={passage.id}
+                  apiPath={apiPath}
                   onSaved={() => {
                     setShowQuestionForm(false);
 
@@ -285,6 +288,7 @@ export default function PassageForm({
                   <ComprehensionQuestionForm
                     key={question.id}
                     passageId={passage.id}
+                    apiPath={apiPath}
                     question={question}
                     questionNumber={index + 1}
                     onSaved={onSaved}

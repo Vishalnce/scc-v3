@@ -31,7 +31,7 @@ export async function GET(
     }
 
     const passage =
-      await db.comprehensionPassage.findUnique({
+      await db.comprehensionPassagePremium.findUnique({
         where: {
           id: passageId,
         },
@@ -111,7 +111,7 @@ export async function PATCH(
     }
 
     const existing =
-      await db.comprehensionPassage.findUnique({
+      await db.comprehensionPassagePremium.findUnique({
         where: {
           id: passageId,
         },
@@ -128,7 +128,7 @@ export async function PATCH(
     }
 
     const passage =
-      await db.comprehensionPassage.update({
+      await db.comprehensionPassagePremium.update({
         where: {
           id: passageId,
         },
@@ -177,7 +177,7 @@ export async function DELETE(
     }
 
     const existing =
-      await db.comprehensionPassage.findUnique({
+      await db.comprehensionPassagePremium.findUnique({
         where: {
           id: passageId,
         },
@@ -193,7 +193,7 @@ export async function DELETE(
       );
     }
 
-    await db.comprehensionPassage.delete({
+    await db.comprehensionPassagePremium.delete({
       where: {
         id: passageId,
       },

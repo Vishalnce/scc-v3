@@ -18,12 +18,17 @@ export type PostFormQuizProps = {
   subject: string;
   topic: string;
   timeLimit: number;
+  timeLimitPremium: number;
+  hasBasic?: boolean;
+  hasPremium?: boolean;
+  basicType?: "quiz" | "comprehension";
+  premiumType?: "quiz" | "comprehension";
   type?: "quiz" | "comprehension";
 };
 
 type OptionType = { value: string; label: string };
 
-function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFormQuizProps; editId?: string | number; setQuizId?: (id: number) => void; setQuizType?: (type: NonNullable<PostFormQuizProps["type"]>) => void }) {
+function PostFormQuiz({ post, editId, setQuizId, setQuizConfig }: { post?: PostFormQuizProps; editId?: string | number; setQuizId?: (id: number) => void; setQuizConfig?: (config: Pick<PostFormQuizProps, "hasBasic" | "hasPremium" | "basicType" | "premiumType">) => void }) {
 
   const [selectedCategory, setSelectedCategory] = useState<OptionType | null>(
     null
@@ -36,11 +41,16 @@ function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFor
   const { register, handleSubmit, setValue, getValues, watch } = useForm<PostFormQuizProps>({
     defaultValues: {
       type: post?.type || "quiz",
+      hasBasic: post?.hasBasic ?? true,
+      hasPremium: post?.hasPremium ?? false,
+      basicType: post?.basicType ?? post?.type ?? "quiz",
+      premiumType: post?.premiumType ?? "quiz",
       ...(post || {}),
     },
   });
 
-  const selectedType = watch("type") || post?.type || "quiz";
+  const hasBasic = watch("hasBasic");
+  const hasPremium = watch("hasPremium");
 
 
   const [filteredTopics, setFilteredTopics] = useState<OptionType[]>([]);
@@ -58,11 +68,11 @@ function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFor
       if (res.status === 200 && result.message === "Quiz already exists") {
         alert("⚠️ Quiz already exists!");
         setQuizId?.(result.quiz.id);
-        setQuizType?.(data.type || "quiz");
+        setQuizConfig?.(data);
       } else if (res.status === 201) {
         alert("✅ Quiz created successfully!");
         setQuizId?.(result.quiz.id);
-        setQuizType?.(data.type || "quiz");
+        setQuizConfig?.(data);
       } else {
         alert("❌ Failed to create quiz. Please try again.");
       }
@@ -118,9 +128,10 @@ function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFor
       }
     }
 
-    if (post?.type) {
-      setValue("type", post.type);
-    }
+    setValue("hasBasic", post?.hasBasic ?? true);
+    setValue("hasPremium", post?.hasPremium ?? false);
+    setValue("basicType", post?.basicType ?? post?.type ?? "quiz");
+    setValue("premiumType", post?.premiumType ?? "quiz");
   }, [post, setValue]);
 
   async function updateQuiz(e: React.MouseEvent<HTMLButtonElement>) {
@@ -135,7 +146,11 @@ function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFor
         subject: getValues("subject"),
         topic: getValues("topic"),
         timeLimit: getValues("timeLimit"),
-        type: getValues("type") || "quiz",
+        type: getValues("basicType") || "quiz",
+        hasBasic: getValues("hasBasic"),
+        hasPremium: getValues("hasPremium"),
+        basicType: getValues("basicType"),
+        premiumType: getValues("premiumType"),
       };
 
       const res = await fetch(`/api/en/quiz/admin?id=${editId}`, {
@@ -150,6 +165,7 @@ function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFor
 
       if (res.ok) {
         alert("✅ Quiz updated successfully!");
+        setQuizConfig?.(formData);
         console.log("Quiz updated:", result);
       } else {
         alert(result.message || "❌ Failed to update quiz.");
@@ -252,59 +268,38 @@ function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFor
           <input type="hidden" {...register("topic")} />
         </div>
 
-        <div>
-          <label className="block mb-2 font-semibold text-gray-700">
-            Quiz Type
-          </label>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label
-              className={`flex items-center gap-3 p-3.5 border rounded-lg cursor-pointer transition ${
-                selectedType === "quiz"
-                  ? "border-indigo-600 bg-indigo-50/50 ring-1 ring-indigo-500"
-                  : "border-gray-300 hover:bg-gray-50"
-              }`}
-            >
-              <input
-                type="radio"
-                value="quiz"
-                {...register("type")}
-                checked={selectedType === "quiz"}
-                onChange={() => {
-                  setValue("type", "quiz");
-                  setQuizType?.("quiz");
-                }}
-                className="accent-indigo-600 w-4 h-4"
-              />
-              <div>
-                <p className="font-semibold text-sm text-gray-900">Standard Quiz</p>
-                <p className="text-xs text-gray-500">Standalone MCQ Questions</p>
-              </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <fieldset className="rounded-lg border border-gray-300 p-4">
+            <label className="flex items-center gap-2 font-semibold text-gray-900">
+              <input type="checkbox" {...register("hasBasic")} />
+              Enable Basic content
             </label>
+            {hasBasic && (
+              <select
+                {...register("basicType")}
+                className="mt-3 w-full rounded-md border border-gray-300 p-2"
+              >
+                <option value="quiz">Standard Quiz</option>
+                <option value="comprehension">Comprehension</option>
+              </select>
+            )}
+          </fieldset>
 
-            <label
-              className={`flex items-center gap-3 p-3.5 border rounded-lg cursor-pointer transition ${
-                selectedType === "comprehension"
-                  ? "border-indigo-600 bg-indigo-50/50 ring-1 ring-indigo-500"
-                  : "border-gray-300 hover:bg-gray-50"
-              }`}
-            >
-              <input
-                type="radio"
-                value="comprehension"
-                {...register("type")}
-                checked={selectedType === "comprehension"}
-                onChange={() => {
-                  setValue("type", "comprehension");
-                  setQuizType?.("comprehension");
-                }}
-                className="accent-indigo-600 w-4 h-4"
-              />
-              <div>
-                <p className="font-semibold text-sm text-gray-900">English Comprehension</p>
-                <p className="text-xs text-gray-500">Passages with linked questions</p>
-              </div>
+          <fieldset className="rounded-lg border border-gray-300 p-4">
+            <label className="flex items-center gap-2 font-semibold text-gray-900">
+              <input type="checkbox" {...register("hasPremium")} />
+              Enable Premium content
             </label>
-          </div>
+            {hasPremium && (
+              <select
+                {...register("premiumType")}
+                className="mt-3 w-full rounded-md border border-gray-300 p-2"
+              >
+                <option value="quiz">Standard Quiz</option>
+                <option value="comprehension">Comprehension</option>
+              </select>
+            )}
+          </fieldset>
         </div>
 
         <div>
@@ -315,6 +310,20 @@ function PostFormQuiz({ post, editId, setQuizId, setQuizType }: { post?: PostFor
             id="timeLimit"
             type="number"
             {...register("timeLimit", { valueAsNumber: true })}
+            placeholder="Time limit"
+            className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+          />
+        </div>
+
+
+                <div>
+          <label htmlFor="timeLimitPremium" className="block mb-2 font-semibold text-gray-700">
+            Time limit for Premium 
+          </label>
+          <input
+            id="timeLimitPremium"
+            type="number"
+            {...register("timeLimitPremium", { valueAsNumber: true })}
             placeholder="Time limit"
             className="w-full p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
           />

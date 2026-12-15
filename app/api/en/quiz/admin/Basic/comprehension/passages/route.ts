@@ -66,7 +66,7 @@ export async function POST(req: NextRequest) {
         // -----------------------------
 
         const passage =
-            await db.comprehensionPassage.create({
+            await db.comprehensionPassageBasic.create({
                 data: {
                     quizId,
                     passageText,
@@ -142,7 +142,7 @@ export async function GET(req: NextRequest) {
         }
 
         const passages =
-            await db.comprehensionPassage.findMany({
+            await db.comprehensionPassageBasic.findMany({
                 where: {
                     quizId,
                 },

@@ -26,7 +26,7 @@
    Standard Quiz   Comprehension
           │           │
           v           v
-  QuestionWarpper  EnglishComprehensionWrapper
+  QuestionWarpper  ComprehensionWrapper
           │                    │
           │                    v
           │              PassageForm
@@ -115,7 +115,7 @@ Add / Update        Edit / Delete
 
 ## 5. English comprehension
 
-`comprehension/EnglishComprehensionWrapper.tsx`
+`comprehension/ComprehensionWrapper.tsx`
 
 - Shown when the quiz type is `comprehension`.
 - Used to create passages and attach questions to each passage.

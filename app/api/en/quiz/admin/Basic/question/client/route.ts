@@ -19,7 +19,7 @@ export async function GET(req: Request) {
       }
 
       // Fetch questions filtered by postId
-      const questions = await db.question.findMany({
+      const questions = await db.quizQuestionBasic.findMany({
         where: { quizId},
         orderBy: { createdAt: "desc" },
       });

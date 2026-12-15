@@ -1,21 +1,42 @@
-model Quiz {
-  id                    Int                    @id @unique @default(autoincrement())
-  title                 String                 @unique
-  description           String
-  topic                 String
-  timeLimit             Float
-  createdAt             DateTime               @default(now())
-  keywords              String
-  category              String
-  subject               String
-  type                  QuizType               @default(quiz)
-  comment               Comment[]
-  comprehensionPassages ComprehensionPassage[]
-  questions             Question[]
-  rank                  Rank[]
+enum QuestionLevel {
+  EASY
+  MEDIUM
+  HARD
 }
 
-model Question {
+enum QuizType {
+  quiz
+  comprehension
+}
+
+model Quiz {
+  id          Int    @id @unique @default(autoincrement())
+  title       String @unique
+  keywords    String
+  description String
+
+  category String
+  subject  String
+
+  topic            String
+  timeLimit        Float
+  timeLimitPremium Float
+  createdAt        DateTime @default(now())
+
+  hasBasic                     Boolean                       @default(false)
+  hasPremium                   Boolean                       @default(false)
+  basicType                    QuizType?
+  premiumType                  QuizType?
+  type                         QuizType                      @default(quiz)
+  comment                      Comment[]
+  comprehensionPassages        ComprehensionPassageBasic[]
+  comprehensionPassagesPremium ComprehensionPassagePremium[]
+  questions                    QuizQuestionBasic[]
+  questionsPremium             QuizQuestionPremium[]
+  rank                         Rank[]
+}
+
+model QuizQuestionBasic {
   id     String @id @default(uuid())
   quizId Int
 
@@ -26,7 +47,7 @@ model Question {
   // Evaluation
   correctOption Int
   marksPositive Decimal       @db.Decimal(5, 2)
-  marksNegative Decimal       @db.Decimal(6, 3)
+  marksNegative Decimal       @db.Decimal(5, 2)
   level         QuestionLevel
 
   // Metadata
@@ -39,24 +60,18 @@ model Question {
   @@index([quizId])
 }
 
-enum QuestionLevel {
-  EASY
-  MEDIUM
-  HARD
-}
-
-model ComprehensionPassage {
-  id          Int                     @id @default(autoincrement())
+model ComprehensionPassageBasic {
+  id          Int                          @id @default(autoincrement())
   quizId      Int
   passageText String
-  createdAt   DateTime                @default(now())
-  updatedAt   DateTime                @updatedAt
-  quiz        Quiz                    @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  questions   ComprehensionQuestion[]
+  createdAt   DateTime                     @default(now())
+  updatedAt   DateTime                     @updatedAt
+  quiz        Quiz                         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questions   ComprehensionQuestionBasic[]
 }
 
-model ComprehensionQuestion {
-  id            String               @id @default(uuid())
+model ComprehensionQuestionBasic {
+  id            String                    @id @default(uuid())
   passageId     Int
   questionText  String
   options       Json
@@ -65,14 +80,59 @@ model ComprehensionQuestion {
   marksPositive Float
   marksNegative Float
   level         String
-  createdAt     DateTime             @default(now())
-  updatedAt     DateTime             @updatedAt
-  passage       ComprehensionPassage @relation(fields: [passageId], references: [id], onDelete: Cascade)
+  createdAt     DateTime                  @default(now())
+  updatedAt     DateTime                  @updatedAt
+  passage       ComprehensionPassageBasic @relation(fields: [passageId], references: [id], onDelete: Cascade)
 }
 
-enum QuizType {
-  quiz
-  comprehension
+// Premium content
+model QuizQuestionPremium {
+  id     String @id @default(uuid())
+  quizId Int
+
+  // Language-specific content
+  english Json
+  hindi   Json?
+
+  // Evaluation
+  correctOption Int
+  marksPositive Decimal       @db.Decimal(5, 2)
+  marksNegative Decimal       @db.Decimal(5, 2)
+  level         QuestionLevel
+
+  // Metadata
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  quiz Quiz @relation(fields: [quizId], references: [id], onDelete: Cascade)
+
+  @@index([quizId])
+}
+
+model ComprehensionPassagePremium {
+  id          Int                            @id @default(autoincrement())
+  quizId      Int
+  passageText String
+  createdAt   DateTime                       @default(now())
+  updatedAt   DateTime                       @updatedAt
+  quiz        Quiz                           @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  questions   ComprehensionQuestionPremium[]
+}
+
+model ComprehensionQuestionPremium {
+  id            String                      @id @default(uuid())
+  passageId     Int
+  questionText  String
+  options       Json
+  solution      String
+  correctOption Int
+  marksPositive Float
+  marksNegative Float
+  level         String
+  createdAt     DateTime                    @default(now())
+  updatedAt     DateTime                    @updatedAt
+  passage       ComprehensionPassagePremium @relation(fields: [passageId], references: [id], onDelete: Cascade)
 }
 
 //  ONE EXAMPLE OF A QUESTION OBJECT IN JSON FORMAT:

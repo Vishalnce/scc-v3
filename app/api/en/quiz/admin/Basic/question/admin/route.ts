@@ -15,7 +15,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "parentId is required" }, { status: 400 });
     }
 
-    const question = await db.question.create({
+    const question = await db.quizQuestionBasic.create({
       data: {
         ...rest,
         quiz: {
@@ -41,7 +41,7 @@ export async function GET(req: Request) {
 
     if (quesId) {
       // Fetch one question by id
-      const question = await db.question.findUnique({
+      const question = await db.quizQuestionBasic.findUnique({
         where: { id: quesId },
       });
 
@@ -59,7 +59,7 @@ export async function GET(req: Request) {
         return NextResponse.json({ error: "Invalid parentId" }, { status: 400 });
       }
 
-      const questions = await db.question.findMany({
+      const questions = await db.quizQuestionBasic.findMany({
         where: { quizId: parentId },
         orderBy: { createdAt: "desc" },
       });
@@ -93,7 +93,7 @@ export async function DELETE(req: Request) {
     const quesId = quesIdParam;
 
     // Delete the question by id
-    await db.question.delete({
+    await db.quizQuestionBasic.delete({
       where: { id: quesId },
     });
 
@@ -127,9 +127,9 @@ export async function PATCH(req: Request) {
       )
     );
 
-    const updatedQuestion = await db.question.update({
+    const updatedQuestion = await db.quizQuestionBasic.update({
       where: {
-        id: quesId, // ⚠️ adjust if string ID
+        id: quesId, // âš ï¸ adjust if string ID
       },
       data: updateData,
     });

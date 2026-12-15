@@ -4,10 +4,11 @@ import { useState } from "react";
 import type {
   ComprehensionOption,
   ComprehensionQuestion,
-} from "./EnglishComprehensionWrapper";
+} from "./ComprehensionWrapper";
 
 type Props = {
   passageId: number;
+  apiPath: string;
   question?: ComprehensionQuestion;
   questionNumber?: number;
   onSaved?: () => void;
@@ -17,6 +18,7 @@ type Props = {
 
 export default function ComprehensionQuestionForm({
   passageId,
+  apiPath,
   question,
   questionNumber,
   onSaved,
@@ -152,8 +154,8 @@ export default function ComprehensionQuestionForm({
       };
 
       const url = question
-        ? `/api/en/comp/admin/question/${question.id}`
-        : "/api/en/comp/admin/question";
+        ? `${apiPath}/question/${question.id}`
+        : `${apiPath}/question`;
 
       const method = question ? "PATCH" : "POST";
 
@@ -210,7 +212,7 @@ export default function ComprehensionQuestionForm({
       setDeleting(true);
 
       const response = await fetch(
-        `/api/en/comp/admin/question/${question.id}`,
+        `${apiPath}/question/${question.id}`,
         {
           method: "DELETE",
         }

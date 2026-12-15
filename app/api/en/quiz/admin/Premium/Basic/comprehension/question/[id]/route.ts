@@ -2,6 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import db from "@/lib/db";
 import { requireAdmin } from "@/lib/adminCheck";
 
+type Context = {
+  params: Promise<{
+    id: string;
+  }>;
+};
+
 function validateOptions(options: unknown) {
   if (!Array.isArray(options)) {
     return false;
@@ -25,14 +31,71 @@ function validateOptions(options: unknown) {
   });
 }
 
-// POST /api/en/comprehension/admin/questions
-export async function POST(req: NextRequest) {
+// GET
+export async function GET(
+  _req: NextRequest,
+  { params }: Context
+) {
   try {
     await requireAdmin();
 
-    const body = await req.json();
+    const { id } = await params;
 
-    const passageId = Number(body.passageId);
+    const question =
+      await db.comprehensionQuestionPremium.findUnique({
+        where: {
+          id,
+        },
+      });
+
+    if (!question) {
+      return NextResponse.json(
+        { message: "Question not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({
+      question,
+    });
+  } catch (error) {
+    console.error(
+      "GET COMPREHENSION QUESTION ERROR:",
+      error
+    );
+
+    return NextResponse.json(
+      { message: "Failed to fetch question" },
+      { status: 500 }
+    );
+  }
+}
+
+// PATCH
+export async function PATCH(
+  req: NextRequest,
+  { params }: Context
+) {
+  try {
+    await requireAdmin();
+
+    const { id } = await params;
+
+    const existing =
+      await db.comprehensionQuestionPremium.findUnique({
+        where: {
+          id,
+        },
+      });
+
+    if (!existing) {
+      return NextResponse.json(
+        { message: "Question not found" },
+        { status: 404 }
+      );
+    }
+
+    const body = await req.json();
 
     const questionText =
       typeof body.questionText === "string"
@@ -60,20 +123,6 @@ export async function POST(req: NextRequest) {
       typeof body.level === "string"
         ? body.level.trim()
         : "";
-
-    // -----------------------------
-    // Validation
-    // -----------------------------
-
-    if (
-      !Number.isInteger(passageId) ||
-      passageId <= 0
-    ) {
-      return NextResponse.json(
-        { message: "Invalid passageId" },
-        { status: 400 }
-      );
-    }
 
     if (!questionText) {
       return NextResponse.json(
@@ -133,35 +182,12 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // -----------------------------
-    // Check passage
-    // -----------------------------
-
-    const passage =
-      await db.comprehensionPassage.findUnique({
-        where: {
-          id: passageId,
-        },
-        select: {
-          id: true,
-        },
-      });
-
-    if (!passage) {
-      return NextResponse.json(
-        { message: "Passage not found" },
-        { status: 404 }
-      );
-    }
-
-    // -----------------------------
-    // Create question
-    // -----------------------------
-
     const question =
-      await db.comprehensionQuestion.create({
+      await db.comprehensionQuestionPremium.update({
+        where: {
+          id,
+        },
         data: {
-          passageId,
           questionText,
           options: body.options,
           solution,
@@ -172,90 +198,67 @@ export async function POST(req: NextRequest) {
         },
       });
 
-    return NextResponse.json(
-      {
-        message:
-          "Comprehension question created successfully",
-        question,
-      },
-      { status: 201 }
-    );
+    return NextResponse.json({
+      message: "Question updated successfully",
+      question,
+    });
   } catch (error) {
     console.error(
-      "CREATE COMPREHENSION QUESTION ERROR:",
+      "UPDATE COMPREHENSION QUESTION ERROR:",
       error
     );
 
     return NextResponse.json(
-      {
-        message: "Failed to create question",
-      },
+      { message: "Failed to update question" },
       { status: 500 }
     );
   }
 }
 
-// GET /api/en/comprehension/admin/questions?passageId=10
-export async function GET(req: NextRequest) {
+// DELETE
+export async function DELETE(
+  _req: NextRequest,
+  { params }: Context
+) {
   try {
     await requireAdmin();
 
-    const { searchParams } = new URL(req.url);
+    const { id } = await params;
 
-    const passageId = Number(
-      searchParams.get("passageId")
-    );
-
-    if (
-      !Number.isInteger(passageId) ||
-      passageId <= 0
-    ) {
-      return NextResponse.json(
-        { message: "Valid passageId is required" },
-        { status: 400 }
-      );
-    }
-
-    const passage =
-      await db.comprehensionPassage.findUnique({
+    const existing =
+      await db.comprehensionQuestionPremium.findUnique({
         where: {
-          id: passageId,
+          id,
         },
         select: {
           id: true,
         },
       });
 
-    if (!passage) {
+    if (!existing) {
       return NextResponse.json(
-        { message: "Passage not found" },
+        { message: "Question not found" },
         { status: 404 }
       );
     }
 
-    const questions =
-      await db.comprehensionQuestion.findMany({
-        where: {
-          passageId,
-        },
-        orderBy: {
-          createdAt: "asc",
-        },
-      });
+    await db.comprehensionQuestionPremium.delete({
+      where: {
+        id,
+      },
+    });
 
     return NextResponse.json({
-      questions,
+      message: "Question deleted successfully",
     });
   } catch (error) {
     console.error(
-      "GET COMPREHENSION QUESTIONS ERROR:",
+      "DELETE COMPREHENSION QUESTION ERROR:",
       error
     );
 
     return NextResponse.json(
-      {
-        message: "Failed to fetch questions",
-      },
+      { message: "Failed to delete question" },
       { status: 500 }
     );
   }

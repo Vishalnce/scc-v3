@@ -32,12 +32,18 @@ export type ComprehensionPassage = {
 };
 
 type Props = {
-  quizId?: number | null;
-  id?: number | null;
+  quizId: number | null;
+  /** Base admin endpoint, e.g. `/api/en/comp/admin`. */
+  apiPath: string;
+  title?: string;
 };
 
-export default function EnglishComprehensionWrapper({ quizId, id }: Props) {
-  const activeQuizId = quizId ?? id ?? null;
+export default function ComprehensionWrapper({
+  quizId,
+  apiPath,
+  title = "Comprehension",
+}: Props) {
+  const activeQuizId = quizId;
   const [passages, setPassages] = useState<ComprehensionPassage[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -53,7 +59,7 @@ export default function EnglishComprehensionWrapper({ quizId, id }: Props) {
       setError("");
 
       const response = await fetch(
-        `/api/en/comp/admin/passages?quizId=${activeQuizId}`,
+        `${apiPath}/passages?quizId=${activeQuizId}`,
         {
           method: "GET",
           cache: "no-store",
@@ -78,7 +84,7 @@ export default function EnglishComprehensionWrapper({ quizId, id }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [activeQuizId]);
+  }, [activeQuizId, apiPath]);
 
   useEffect(() => {
     fetchPassages();
@@ -100,8 +106,8 @@ export default function EnglishComprehensionWrapper({ quizId, id }: Props) {
         </p>
 
         <p className="mt-1 text-sm text-yellow-700">
-          After the quiz is saved, you can add English comprehension passages
-          and questions.
+          After the quiz is saved, you can add comprehension passages and
+          questions.
         </p>
       </div>
     );
@@ -113,7 +119,7 @@ export default function EnglishComprehensionWrapper({ quizId, id }: Props) {
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold text-gray-900">
-            English Comprehension
+            {title}
           </h2>
 
           <p className="mt-1 text-sm text-gray-500">
@@ -150,6 +156,7 @@ export default function EnglishComprehensionWrapper({ quizId, id }: Props) {
       <PassageForm
         key={`new-passage-${passages.length}`}
         quizId={activeQuizId}
+        apiPath={apiPath}
         onSaved={handlePassageSaved}
       />
 
@@ -188,6 +195,7 @@ export default function EnglishComprehensionWrapper({ quizId, id }: Props) {
             <PassageForm
               key={passage.id}
               quizId={activeQuizId}
+              apiPath={apiPath}
               passage={passage}
               passageNumber={index + 1}
               onSaved={handlePassageSaved}

@@ -1,6 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import  db  from "@/lib/db";
 import { requireAdmin } from "@/lib/adminCheck";
+
+/**
+ * Keep request payloads separate from Prisma's create/update input.  The
+ * editor previously called the basic limit `timeLimitForPre`; accept that
+ * legacy name as an alias, but never forward unknown request properties to
+ * Prisma.
+ */
+function getQuizData(body: Record<string, unknown>): Prisma.QuizUncheckedCreateInput {
+  const timeLimit = body.timeLimit ?? body.timeLimitForPre;
+
+  return {
+    title: body.title,
+    keywords: body.keywords,
+    description: body.description,
+    category: body.category,
+    subject: body.subject,
+    topic: body.topic,
+    timeLimit,
+    // Older clients did not send a separate premium limit. In that case use
+    // the basic limit so the required Prisma field is still populated.
+    timeLimitPremium: body.timeLimitPremium ?? timeLimit,
+    type: body.type,
+    hasBasic: body.hasBasic,
+    hasPremium: body.hasPremium,
+    basicType: body.basicType,
+    premiumType: body.premiumType,
+  } as Prisma.QuizUncheckedCreateInput;
+}
 
 export async function GET() {
   await requireAdmin();
@@ -34,7 +63,7 @@ export async function POST(req: Request) {
 
       // 2. create quiz
       const newQuiz = await tx.quiz.create({
-        data: body,
+        data: getQuizData(body),
       });
 
       // 3. create notification
@@ -92,7 +121,7 @@ export async function PATCH(req: Request) {
 
     const updatedQuiz = await db.quiz.update({
       where: { id }, // ✅ now it's a number
-      data: body,
+      data: getQuizData(body),
     });
 
     return NextResponse.json(

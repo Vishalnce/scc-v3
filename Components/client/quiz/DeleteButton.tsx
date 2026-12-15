@@ -5,7 +5,7 @@ import { MdDelete } from "react-icons/md";
 import { useState } from "react";
 import { deleteImage } from "@/Components/admin/shared-admin-code/DeleteURL";
 import { extractImages } from "@/Components/admin/shared-admin-code/ExtractHTML";
-
+// TODO : find all teh images in the quiz and delete them before deleting the quiz itself
 export default function DeleteButton({ id }: { id: number }) {
   const router = useRouter();
   const searchParams = useSearchParams();
