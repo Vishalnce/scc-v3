@@ -13,7 +13,7 @@ export async function GET(
   }
 
   try {
-    const post = await db.exam.findUnique({
+    const post = await db.upcomingExam.findUnique({
       where: { slug },
     });
 

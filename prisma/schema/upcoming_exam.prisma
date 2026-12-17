@@ -1,15 +1,46 @@
-model Exam {
-  id          Int      @id @default(autoincrement())
-  title       String
-  slug        String   @unique
-  image       String
-  alt         String
-  topic       String
-  summary     String
-  keywords    String
-  description String
-  editorHtml  String
-  toc         String
+enum ExamStatus {
+  NOTIFICATION_AWAITED
+  UPCOMING
+  APPLICATION_OPEN
+  APPLICATION_CLOSED
+  COMPLETED
+  CANCELLED
+}
+
+model UpcomingExam {
+  id        Int        @id @default(autoincrement())
+  title     String
+  fullName  String
+  slug      String     @unique
+  year      Int
+
+  status    ExamStatus @default(NOTIFICATION_AWAITED)
+
+  // Detailds
+  editorHtml String?
+  toc        String?
+  timeToRead Int?
+
+  // Important dates
+  notificationDate     DateTime?
+  applicationStartDate DateTime?
+  applicationLastDate  DateTime?
+  examStartDate        DateTime?
+  examEndDate          DateTime?
+  examDateText         String?
+
+  // Examination information
+  eligibility      String
+  selectionProcess String[]
+
+
+
+  // Metadata
+
   createdAt   DateTime @default(now())
-  timetoread  String
+  updatedAt   DateTime @updatedAt
+
+
+
+
 }

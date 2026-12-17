@@ -1,37 +1,68 @@
 import { NextRequest, NextResponse } from "next/server";
-import db from "@/lib/db"; // Your Prisma instance
+import { ExamStatus } from "@prisma/client";
+
+import db from "@/lib/db";
 
 export async function GET(req: NextRequest) {
-  const { searchParams } = new URL(req.url);
+  try {
+    const { searchParams } = new URL(req.url);
+    const slug = searchParams.get("slug");
 
-  const page = parseInt(searchParams.get("page") || "1");
-  const limit = parseInt(searchParams.get("limit") || "10");
-  const topic = searchParams.get("topic");
-  const date = searchParams.get("date");
+    // GET /api/en/upcoming-exam/client?slug=ssc-cgl
+    if (slug) {
+      const post = await db.upcomingExam.findUnique({
+        where: { slug },
+      });
 
-  const where: any = {};
+      if (!post) {
+        return NextResponse.json({ error: "Exam not found" }, { status: 404 });
+      }
 
-  if (topic) where.topic = topic;
-  if (date) {
-    const targetDate = new Date(date);
-    const nextDate = new Date(targetDate);
-    nextDate.setDate(nextDate.getDate() + 1);
+      return NextResponse.json({ post });
+    }
 
-    where.createdAt = {
-      gte: targetDate,
-      lt: nextDate,
+    // GET /api/en/upcoming-exam/client?page=1&limit=10
+    const page = Math.max(Number(searchParams.get("page")) || 1, 1);
+    const limit = Math.min(Math.max(Number(searchParams.get("limit")) || 10, 1), 50);
+    const skip = (page - 1) * limit;
+    const search = searchParams.get("search")?.trim();
+    const year = Number(searchParams.get("year"));
+    const status = searchParams.get("status");
+
+    const where = {
+      ...(search
+        ? {
+            OR: [
+              { title: { contains: search, mode: "insensitive" as const } },
+              { fullName: { contains: search, mode: "insensitive" as const } },
+            ],
+          }
+        : {}),
+      ...(Number.isInteger(year) && year > 0 ? { year } : {}),
+      ...(status && Object.values(ExamStatus).includes(status as ExamStatus)
+        ? { status: status as ExamStatus }
+        : {}),
     };
+
+    const [posts, totalCount] = await Promise.all([
+      db.upcomingExam.findMany({
+        where,
+        orderBy: { createdAt: "desc" },
+        skip,
+        take: limit,
+      }),
+      db.upcomingExam.count({ where }),
+    ]);
+
+    return NextResponse.json({
+      posts,
+      totalCount,
+      page,
+      limit,
+      totalPages: Math.ceil(totalCount / limit),
+    });
+  } catch (error) {
+    console.error("Error fetching upcoming exams:", error);
+    return NextResponse.json({ error: "Internal Server Error" }, { status: 500 });
   }
-
-  const [posts, totalCount] = await Promise.all([
-    db.exam.findMany({
-      where,
-      orderBy: { createdAt: "desc" },
-      skip: (page - 1) * limit,
-      take: limit,
-    }),
-    db.exam.count({ where }),
-  ]);
-
-  return NextResponse.json({ posts, totalCount });
 }

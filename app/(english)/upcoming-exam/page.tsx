@@ -1,276 +1,193 @@
+import Link from "next/link";
+import Image from "next/image";
+import { getServerSession } from "next-auth";
+
+import { NEXT_AUTH } from "@/lib/auth";
 import DeleteButton from "@/Components/client/upcoming-exam/DeleteButton";
 import EditButton from "@/Components/client/upcoming-exam/EditButton";
-import Filter from "@/Components/client/current-affairs/CurrentAffairsFilter";
-import Image from "next/image";
-import Link from "next/link";
-import { FaRegCalendarMinus } from "react-icons/fa6";
-import { getServerSession } from "next-auth";
-import { NEXT_AUTH } from "@/lib/auth";
-import UpcomingFilter from "@/Components/ui/client/upcomingfilter/UpcomingFilter";
-import { SlCalender } from "react-icons/sl";
-import { CiClock2 } from "react-icons/ci";
+import UpcomingExamCard from "@/Components/client/upcoming-exam/UpcomingExamCard";
+import UpcomingExamFilters from "@/Components/client/upcoming-exam/UpcomingExamFilters";
 
-type Post = {
+type UpcomingExam = {
   id: number;
   title: string;
+  fullName: string;
   slug: string;
-  image: string;
-  alt: string;
-  topic: string;
-  summary: string;
-  keywords: string;
-  description: string;
-  editorHtml: string;
-  timetoread: string;
-  toc: string;
-  createdAt: string;
+  year: number;
+  status: string;
+  notificationDate: string | null;
+  applicationStartDate: string | null;
+  applicationLastDate: string | null;
+  examStartDate: string | null;
+  examEndDate: string | null;
+  examDateText: string | null;
+  eligibility: string;
+  selectionProcess: string[];
 };
 
-async function fetchPosts(
-  page: number = 1,
-  limit: number = 10,
-  topic?: string,
-  date?: string,
-): Promise<{ posts: Post[]; totalCount: number }> {
-  const params = new URLSearchParams({
+type SearchParams = {
+  page?: string;
+  limit?: string;
+  search?: string;
+  year?: string;
+  status?: string;
+};
+
+async function fetchUpcomingExams(params: SearchParams) {
+  const query = new URLSearchParams({
+    page: params.page || "1",
+    limit: params.limit || "10",
+  });
+
+  if (params.search) query.set("search", params.search);
+  if (params.year) query.set("year", params.year);
+  if (params.status) query.set("status", params.status);
+
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_SITE_URL}/api/en/upcoming-exam/client?${query}`,
+    { cache: "no-store" },
+  );
+
+  if (!response.ok) throw new Error("Failed to fetch upcoming exams");
+  return response.json() as Promise<{
+    posts: UpcomingExam[];
+    totalCount: number;
+    totalPages: number;
+  }>;
+}
+
+export default async function UpcomingExamPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+  const page = Math.max(Number(params.page) || 1, 1);
+  const limit = Number(params.limit) || 10;
+  const { posts, totalCount, totalPages } = await fetchUpcomingExams({
+    ...params,
     page: String(page),
     limit: String(limit),
   });
+  const session = await getServerSession(NEXT_AUTH);
+  const isAdmin = session?.user?.role === "ADMIN";
 
-  if (topic) params.append("topic", topic);
-  if (date) params.append("date", date);
-
-  const res = await fetch(`${process.env.NEXT_PUBLIC_SITE_URL}/api/en/upcoming-exam/client?${params.toString()}`, {
-    cache: "no-store",
+  const pageQuery = (nextPage: number) => ({
+    page: nextPage,
+    ...(params.search ? { search: params.search } : {}),
+    ...(params.year ? { year: params.year } : {}),
+    ...(params.status ? { status: params.status } : {}),
   });
 
-  // if (!res.ok) throw new Error("Failed to fetch posts");
-
-  return res.json();
-}
-
-export default async function Page({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    page?: string;
-    topic?: string;
-    date?: string;
-    limit?: string;
-  }>;
-}) {
-  const params = await searchParams;
-  const page = Number(params.page) || 1;
-  const topic = params.topic;
-  const date = params.date;
-  const limit = Number(params.limit) || 10;
-
-  const { posts, totalCount } = await fetchPosts(page, limit, topic, date);
-  const totalPages = Math.ceil(totalCount / limit);
-  const session = await getServerSession(NEXT_AUTH);
-
-    const colorObject = [
-    {
-      border: "border-[#87D5E2]",
-      bg: "bg-[#F8FBFF]",
-      tagbg: "bg-[#E9F3FF]",
-      bgButton: "bg-[#24B3CB]",
-    },
-
-    {
-      border: "border-[#93E4A6]",
-      bg: "bg-[#F6FFF3]",
-      tagbg: "bg-[#EBFFE4]",
-      bgButton: "bg-[#11C352]",
-    },
-
-    {
-      border: "border-[#E6C69C]",
-      bg: "bg-[#FFFDFA]",
-      tagbg: "bg-[#FFF1DF]",
-      bgButton: "bg-[#F89716]",
-    },
-  ];
   return (
-    <>
-      {/* Header */}
-      <header className="bg-[image:var(--color-my-gradient)] ">
-        <div className="flex flex-col justify-center items-center min-h-[150px] mx-auto max-w-[1400px] max-sm:w-[90%] text-center">
-          <h1 className="text-4xl font-bold max-sm:text-2xl ">
-            Upcomning Exam for <span className="text-my-green">SSC CGL</span>{" "}
-            Success
-          </h1>
-          <p className="mt-1 text-sm max-md:text-sm text-my-text-color">
-            Stay Ahead with latest syllabus updates and resources
-          </p>
-        </div>
-      </header>
+    <main className="min-h-screen bg-slate-50 pb-12">
+      <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6">
+        <div className="relative min-h-[168px] overflow-hidden rounded-2xl border border-slate-100 bg-[#f4fbff] text-slate-950">
+          <div className="absolute inset-y-0 right-0 hidden w-[42%] lg:block">
+            <Image
+              src="/images/ssc-headquarters.jpg"
+              alt="Staff Selection Commission headquarters"
+              fill
+              priority
+              className="object-cover object-center"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#f4fbff] via-[#f4fbff]/45 to-transparent" />
+          </div>
 
-      <div className="dark:bg-[#191919]">
-        {/* Filter + Alert */}
-        <div className="flex dark:bg-[#191919] flex-row justify-between items-center mx-auto w-[90%] pt-2">
-          <UpcomingFilter />
-          <div className="max-md:hidden">
-            <p className="bg-[image:var(--color-my-yellow-alert)] dark:text-black max-lg:text-sm px-4 py-2 rounded-4xl text-center">
-              Check Upcoming Exams
+          <div className="relative flex min-h-[168px] items-center px-6 py-5 sm:px-10">
+            <div className="hidden shrink-0 sm:block">
+              <Image
+                src="/images/ssc-emblem.png"
+                alt="Staff Selection Commission emblem"
+                width={150}
+                height={150}
+                className="h-[132px] w-[132px] object-contain"
+              />
+            </div>
+            <div className="hidden h-24 w-px shrink-0 bg-slate-400 sm:mx-7 sm:block" />
+            <div className="max-w-2xl">
+              <h1 className="text-3xl font-bold tracking-tight text-[#073f43] sm:text-5xl">
+                Upcoming SSC Exams 
+              </h1>
+              <p className="mt-2 text-base leading-7 text-slate-600 sm:text-xl">
+                Track notifications, application deadlines and exam dates for
+                all major Staff Selection Commission examinations.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <UpcomingExamFilters
+            search={params.search}
+            year={params.year}
+            status={params.status}
+          />
+        </div>
+
+        <div className="mt-9 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-2xl font-bold text-slate-950">
+              SSC Examination Schedule
+            </h2>
+            <p className="mt-1 text-slate-600">
+              {totalCount} examination{totalCount === 1 ? "" : "s"} found
             </p>
           </div>
-        </div>
 
-        {/* Posts */}
-
-        {session?.user?.role === "ADMIN" ? (
-          <div className="w-[90%] dark:bg-[#191919] mx-auto m-6">
-            <Link href="/admin/upcoming-exam-editor ">
-              <button className="p-2 px-6 bg-[#007076] rounded-full text-center text-white">
-                Add Upcoming Exam
-              </button>
+          {isAdmin && (
+            <Link
+              href="/admin/upcoming-exam-editor"
+              className="rounded-lg bg-teal-700 px-5 py-2.5 font-semibold text-white hover:bg-teal-800"
+            >
+              Add upcoming exam
             </Link>
-          </div>
-        ) : (
-          ""
+          )}
+        </div>
+
+        <div className="mt-5 space-y-4">
+          {posts.length ? (
+            posts.map((exam, index) => (
+              <div key={exam.id}>
+                <UpcomingExamCard exam={exam} colorIndex={index} />
+                {isAdmin && (
+                  <div className="flex justify-end gap-3 px-3 pt-3">
+                    <EditButton slug={exam.slug} />
+                    <DeleteButton slug={exam.slug} />
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center text-slate-600">
+              No upcoming exams match your search.
+            </div>
+          )}
+        </div>
+
+        {totalPages > 1 && (
+          <nav
+            className="mt-8 flex items-center justify-center gap-4"
+            aria-label="Pagination"
+          >
+            <Link
+              href={{ pathname: "/upcoming-exam", query: pageQuery(page - 1) }}
+              className={`rounded-lg border px-4 py-2 font-medium ${page === 1 ? "pointer-events-none border-slate-200 text-slate-400" : "border-teal-700 text-teal-800 hover:bg-teal-50"}`}
+            >
+              Previous
+            </Link>
+            <span className="text-sm font-medium text-slate-600">
+              Page {page} of {totalPages}
+            </span>
+            <Link
+              href={{ pathname: "/upcoming-exam", query: pageQuery(page + 1) }}
+              className={`rounded-lg border px-4 py-2 font-medium ${page >= totalPages ? "pointer-events-none border-slate-200 text-slate-400" : "border-teal-700 text-teal-800 hover:bg-teal-50"}`}
+            >
+              Next
+            </Link>
+          </nav>
         )}
-
-        {/* post boady */}
-        <div className="flex flex-col w-[90%] mx-auto">
-          {posts.map((post, index) => {
-              const color = colorObject[index % colorObject.length];
-
-              return (
-                <div
-                  key={post.id}
-                  className={`flex flex-row rounded-2xl m-3 border ${color.bg} dark:bg-[#353535] ${color.border} hover:scale-[1.01] transition-all duration-300`}
-                >
-                  <Link
-                    href={{
-                      pathname: `/upcoming-exam-page/${post.slug}`,
-                      query: { page: page },
-                    }}
-                    className="flex flex-row w-full max-md:flex-col"
-                  >
-                    {/* Image */}
-                    <div className="w-[35%] max-md:w-[90%] max-md:h-[200px] max-md:mx-auto relative m-3 h-[224px]">
-                      {post.image && (
-                        <Image
-                          src={post.image}
-                          alt={post.alt || "post"}
-                          fill
-                          className="object-cover rounded-xl"
-                        />
-                      )}
-                    </div>
-
-                    {/* Content */}
-                    <div className="flex flex-col w-[65%] m-3 justify-between max-md:w-[90%] max-md:mx-auto dark:text-white">
-                      {/* Title */}
-                      <p className="text-xl font-semibold leading-snug line-clamp-2 min-h-[56px]">
-                        {post.title}
-                      </p>
-
-                      {/* Tag */}
-                      <div className="mt-2">
-                        <p
-                          className={`text-sm px-3 py-1 rounded-full inline-flex whitespace-nowrap ${color.tagbg} dark:bg-[#474849]`}
-                        >
-                          {post.topic}
-                        </p>
-                      </div>
-
-                      {/* Divider */}
-                      <span className={`border mt-3 mb-3 ${color.border} `} />
-
-                      {/* Summary */}
-                      <p className="line-clamp-2 text-[#6F6F6F] dark:text-white text-sm">
-                        {post.summary}
-                      </p>
-
-                      {/* Date + Time */}
-                      <div className="flex flex-row  justify-between items-center mt-3 flex-wrap gap-2 ">
-                        <div className="flex flex-row gap-3  max-md:mx-auto">
-                          {/* Date */}
-                          <div
-                            className={`flex items-center gap-2 px-3 py-1 rounded-full ${color.tagbg} dark:bg-[#474849]`}
-                          >
-                            <SlCalender />
-                            <p className="text-xs">
-                              {new Date(post.createdAt).toLocaleDateString(
-                                "en-US",
-                                {
-                                  month: "long",
-                                  day: "numeric",
-                                  year: "numeric",
-                                },
-                              )}
-                            </p>
-                          </div>
-
-                          {/* Time */}
-                          <div
-                            className={`flex items-center gap-2 px-3 py-1 rounded-full ${color.tagbg} dark:bg-[#474849]`}
-                          >
-                            <CiClock2 className="size-4" />
-                            <p>{post.timetoread} min read </p>
-                           
-                          </div>
-                        </div>
-
-                        <div>
-                          <p className="max-md:hidden block font-bold">
-                            Read More
-                          </p>
-                        </div>
-                      </div>
-
-                      <button
-                        className={`mt-3 text-sm rounded-lg py-2 text-white md:hidden max-md:block ${color.bgButton}`}
-                      >
-                        Read More
-                      </button>
-
-                      {/* Button */}
-                    </div>
-                  </Link>
-
-                  {/* Admin Controls */}
-                  {session?.user?.role === "ADMIN" && (
-                    <div className="grid items-center justify-center px-2 max-md:hidden">
-                      <EditButton slug={post.slug} />
-                      <DeleteButton slug={post.slug} />
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-        </div>
-        {/* Pagination */}
-        <div className="flex  justify-center items-center gap-4 mt-6 mb-8  ">
-          <Link
-            href={{
-              pathname: "",
-              query: { page: page - 1, topic, date },
-            }}
-            className={`px-4 py-2 bg-gray-200 rounded hover:bg-gray-300 ${
-              page === 1 ? "pointer-events-none opacity-50" : ""
-            }`}
-          >
-            Previous
-          </Link>
-          <span className="text-sm dark:text-white">
-            Page {page} of {totalPages}
-          </span>
-          <Link
-            href={{
-              pathname: "",
-              query: { page: page + 1, topic, date },
-            }}
-            className={`px-4 py-2 bg-gray-200 rounded hover:bg-gray-300 ${
-              page >= totalPages ? "pointer-events-none opacity-50" : ""
-            }`}
-          >
-            Next
-          </Link>
-        </div>
-      </div>
-    </>
+      </section>
+    </main>
   );
 }

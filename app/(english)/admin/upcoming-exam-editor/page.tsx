@@ -1,5 +1,5 @@
-import PostFormUpcomingExam from "@/Components/admin/PostFormUpcomingExam";
-import db from "@/lib/db";
+import PostFormUpcomingExam from "@/Components/admin/upcoming-exam-main/PostFormUpcomingExam";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 
 export default async function AdminEditorPage({
@@ -8,13 +8,22 @@ export default async function AdminEditorPage({
   searchParams: Promise<{ slug?: string }>;
 }) {
   let post = undefined;
-  const params = (await searchParams).slug;
-  if (params) {
-    post = await db.exam.findUnique({
-      where: { slug: params },
-    });
+  const slug = (await searchParams).slug;
+  if (slug) {
+    const requestHeaders = await headers();
+    const response = await fetch(
+      `${process.env.NEXT_PUBLIC_SITE_URL!}/api/en/upcoming-exam/admin?slug=${encodeURIComponent(slug)}`,
+      {
+        headers: { cookie: requestHeaders.get("cookie") || "" },
+        cache: "no-store",
+      },
+    );
 
-    if (!post) return notFound();
+    if (response.status === 404) return notFound();
+    if (!response.ok) throw new Error("Failed to fetch upcoming exam");
+
+    const data = await response.json();
+    post = data.post;
   }
 
   return <PostFormUpcomingExam post={post} />;

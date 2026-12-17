@@ -30,14 +30,11 @@ export default function DeleteButton({ slug }: { slug: string }) {
 
       const post = postData.post;
 
-      // 2. Collect images
+      // 2. Collect images used inside the editor content
       const editorImages = extractImages(post.editorHtml || "");
-      const coverImage = post.image ? [post.image] : [];
-
-      const allImages = [...editorImages, ...coverImage];
 
       // 3. Delete images
-      await Promise.all(allImages.map((url) => deleteImage(url)));
+      await Promise.all(editorImages.map((url) => deleteImage(url)));
 
       // 4. Delete post
       const res = await fetch(
